@@ -106,7 +106,9 @@ label:first-child {
   margin-top: 0;
 }
 
-input {
+input,
+select,
+textarea {
   display: block;
   width: 100%;
   min-height: 2.75rem;            /* big enough to tap */
@@ -115,6 +117,15 @@ input {
   font: inherit;
   border: 1px solid #767676;      /* 4.5:1 so the edge is visible */
   border-radius: var(--radius);
+}
+
+select {
+  background: var(--bg);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .hint {
@@ -155,6 +166,104 @@ button:disabled {
 }
 .message.error {
   color: #b91c1c;                 /* red, 6.5:1 on white */
+}
+
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.125rem;
+}
+
+/* ---------- Deals board ---------- */
+/* One column per stage. Scrolls sideways if the screen is narrow. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.column {
+  padding: 0.75rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.column h2 {
+  font-size: 0.9375rem;
+}
+.column li + li {
+  margin-top: 0.5rem;
+}
+
+.deal-card {
+  display: block;
+  padding: 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.deal-card:hover {
+  border-color: var(--accent);
+}
+.deal-title {
+  display: block;
+  font-weight: 600;
+  color: var(--accent);
+}
+.deal-meta {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* New deal, New client and Clients, side by side under the board */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space);
+  margin-top: calc(var(--space) * 2);
+  align-items: start;
+}
+.panels li + li {
+  margin-top: 0.5rem;
+}
+
+/* ---------- Deal page ---------- */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem var(--space);
+}
+.details dt {
+  font-weight: 600;
+}
+.details dd {
+  margin: 0;
+}
+
+.stage-form {
+  max-width: 24rem;
+  margin-top: calc(var(--space) * 1.5);
+}
+
+/* Smaller screens: stack the panels */
+@media (max-width: 60rem) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Smaller screens: tighten the spacing */

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -43,13 +43,90 @@
 
     <!-- Screen 2: signed in -->
     <section id="signed-in" hidden>
-      <h1 tabindex="-1">Leads and clients</h1>
-      <p>Nothing here yet.</p>
+
+      <!-- Home: deals board, plus forms to add deals and clients -->
+      <div id="home-view">
+        <h1 tabindex="-1">Deals</h1>
+        <p id="load-message" class="message" role="status"></p>
+
+        <!-- app.js builds one column per stage in here -->
+        <div id="board" class="board" role="region" aria-label="Deals board" tabindex="0"></div>
+
+        <div class="panels">
+          <section class="card" aria-labelledby="new-deal-title">
+            <h2 id="new-deal-title">New deal</h2>
+            <form id="deal-form">
+              <label for="deal-client">Client</label>
+              <select id="deal-client" name="client" required></select>
+
+              <label for="deal-title">Title</label>
+              <input id="deal-title" name="title" type="text" required>
+
+              <label for="deal-value">Value (CAD)</label>
+              <input id="deal-value" name="value" type="number" min="0" step="0.01"
+                     inputmode="decimal" required>
+
+              <div class="actions">
+                <button type="submit">Add deal</button>
+              </div>
+            </form>
+            <p id="deal-message" class="message" role="status"></p>
+          </section>
+
+          <section class="card" aria-labelledby="new-client-title">
+            <h2 id="new-client-title">New client</h2>
+            <form id="client-form">
+              <label for="client-name">Name</label>
+              <input id="client-name" name="name" type="text" autocomplete="off" required>
+
+              <label for="client-company">Company <span class="optional">(optional)</span></label>
+              <input id="client-company" name="company" type="text" autocomplete="off">
+
+              <label for="client-email">Email <span class="optional">(optional)</span></label>
+              <input id="client-email" name="email" type="email" autocomplete="off">
+
+              <label for="client-notes">Notes <span class="optional">(optional)</span></label>
+              <textarea id="client-notes" name="notes" rows="3"></textarea>
+
+              <div class="actions">
+                <button type="submit">Add client</button>
+              </div>
+            </form>
+            <p id="client-message" class="message" role="status"></p>
+          </section>
+
+          <section class="card" aria-labelledby="clients-title">
+            <h2 id="clients-title">Clients</h2>
+            <ul id="client-list" class="plain-list"></ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- Deal page: opened from the board (address ends in #deal/<id>) -->
+      <div id="deal-view" hidden>
+        <p><a href="#">← All deals</a></p>
+        <h1 id="deal-heading" tabindex="-1"></h1>
+        <dl class="details">
+          <dt>Client</dt>
+          <dd id="deal-client-name"></dd>
+          <dt>Value</dt>
+          <dd id="deal-value-text"></dd>
+        </dl>
+
+        <form id="stage-form" class="card stage-form">
+          <label for="deal-stage">Stage</label>
+          <select id="deal-stage" name="stage"></select>
+          <div class="actions">
+            <button type="submit">Save stage</button>
+          </div>
+        </form>
+        <p id="stage-message" class="message" role="status"></p>
+      </div>
     </section>
   </main>
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
