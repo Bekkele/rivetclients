@@ -1,10 +1,10 @@
-// Agreed: client view (no login)
+// Rivet Clients: client view (no login)
 // The link looks like client.html#<token>. Everything after # stays in the
 // browser and is never sent to the web server.
 
 // Same Supabase settings as app.js (publishable key only).
-const SUPABASE_URL = "";
-const SUPABASE_KEY = ""; // sb_publishable_…
+const SUPABASE_URL = "https://keowfosmhguodrtgnabl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xYc_wLN0KgcZ07xVtuz6Jw_cbjySV9s"; // sb_publishable_…
 
 const statusEl = document.getElementById("status");
 const token = window.location.hash.slice(1);

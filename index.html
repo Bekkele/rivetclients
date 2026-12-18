@@ -3,23 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agreed</title>
-  <link rel="stylesheet" href="styles.css?v=1">
+  <title>Rivet Clients</title>
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="app-header">
-    <p class="logo">Agreed</p>
+    <p class="logo">Rivet Clients</p>
+    <!-- Shown only when signed in -->
+    <div id="user-bar" class="user-bar" hidden>
+      <span id="user-email"></span>
+      <button id="sign-out" type="button" class="secondary">Sign out</button>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <h1>Leads and clients</h1>
     <p id="status" role="status">Loading…</p>
+
+    <!-- Screen 1: signed out -->
+    <section id="signed-out" class="auth" hidden>
+      <h1 tabindex="-1">Sign in to Rivet Clients</h1>
+      <form id="auth-form" class="card">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               minlength="6" required aria-describedby="password-hint">
+        <p id="password-hint" class="hint">At least 6 characters.</p>
+
+        <div class="actions">
+          <button type="submit" data-action="sign-in">Sign in</button>
+          <button type="submit" data-action="sign-up" class="secondary">Create account</button>
+        </div>
+      </form>
+      <p id="auth-message" class="message" role="alert"></p>
+    </section>
+
+    <!-- Screen 2: signed in -->
+    <section id="signed-in" hidden>
+      <h1 tabindex="-1">Leads and clients</h1>
+      <p>Nothing here yet.</p>
+    </section>
   </main>
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

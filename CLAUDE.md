@@ -1,7 +1,7 @@
-# Agreed (working name): project brief
+# Rivet Clients: project brief
 
 ## App
-Agreed is a client agreement tool for freelancers. The freelancer tracks leads and clients, builds a proposal and sends the client a link. The client reviews and accepts it line by line without an account. The accepted proposal becomes a locked scope baseline. Change requests, revisions and milestone sign-offs are all recorded against that baseline.
+Rivet Clients is a client agreement tool for freelancers. The freelancer tracks leads and clients, builds a proposal and sends the client a link. The client reviews and accepts it line by line without an account. The accepted proposal becomes a locked scope baseline. Change requests, revisions and milestone sign-offs are all recorded against that baseline.
 
 ## Users
 Me first (web design work through Dynova), later independent web designers and small web agencies in Canada. Prices in CAD.
@@ -76,3 +76,5 @@ Only add or update. Never delete Notion content. Tell me in one line what you up
 ## Decisions log
 - 2026-12-17: Project folder is `~/Documents/GitHub/rivetclients`. Skeleton files sit at the root so GitHub Pages can serve them: `index.html` + `app.js` (freelancer app), `client.html` + `client.js` (client's no-login view), shared `styles.css`.
 - 2026-12-17: Client links put the token after `#` (`client.html#<token>`), so it isn't sent to GitHub Pages' servers or leaked to other sites in the Referer header.
+- 2026-12-17: Product renamed from Agreed to Rivet Clients (repo stays `rivetclients`).
+- 2026-12-17: Supabase project `rivetclients` in Canada (Central), separate from Grommet's. RLS and API access are on automatically for new tables. Auth Site URL is the GitHub Pages address; `http://localhost:3000/**` is an allowed redirect.

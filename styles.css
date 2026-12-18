@@ -1,4 +1,4 @@
-/* Agreed: shared styles for the freelancer app and the client view */
+/* Rivet Clients: shared styles for the freelancer app and the client view */
 
 /* ---------- Design tokens ---------- */
 :root {
@@ -69,6 +69,92 @@ main {
   max-width: 72rem;
   margin: 0 auto;
   padding: calc(var(--space) * 2);
+}
+
+/* Signed-in email and Sign out button, on the right of the header */
+.freelancer .user-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+/* ---------- Forms and buttons ---------- */
+[hidden] {
+  display: none !important;
+}
+
+.card {
+  padding: calc(var(--space) * 1.5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.auth {
+  max-width: 26rem;
+  margin: calc(var(--space) * 2) auto 0;
+}
+
+label {
+  display: block;
+  margin-top: var(--space);
+  font-weight: 600;
+}
+label:first-child {
+  margin-top: 0;
+}
+
+input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;            /* big enough to tap */
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid #767676;      /* 4.5:1 so the edge is visible */
+  border-radius: var(--radius);
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: calc(var(--space) * 1.5);
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+button.secondary {
+  color: var(--accent);
+  background: var(--bg);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.message:empty {
+  display: none;
+}
+.message.error {
+  color: #b91c1c;                 /* red, 6.5:1 on white */
 }
 
 /* Smaller screens: tighten the spacing */

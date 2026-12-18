@@ -1,4 +1,4 @@
-# Agreed (working name)
+# Rivet Clients
 
 A client agreement tool for freelancers. Track leads and clients, build a proposal and send the client a link. The client reviews and accepts it line by line, with no account needed. The accepted proposal becomes a locked scope baseline, and change requests, revisions and milestone sign-offs are recorded against it.
 
