@@ -82,3 +82,9 @@ Only add or update. Never delete Notion content. Tell me in one line what you up
 - 2026-12-17: Database changes live in numbered files in `supabase/` (run by hand in the SQL Editor), with RLS tests in `supabase/tests/`. Tables also revoke all access from `anon`.
 - 2026-12-17: Follow-ups are two columns (`follow_up_on`, `follow_up_note`) on clients and deals, one per item, not a separate table. "Push back a week" sets the date to 7 days from today.
 - 2026-12-17: Deal and client pages use hash addresses (`#deal/<id>`, `#client/<id>`) inside `index.html`.
+- 2026-12-18: One proposal per deal. Sending freezes it as a numbered version (`proposal_versions`) with its own 64-character token; the draft can't be edited after that.
+- 2026-12-18: Opens are counted only when someone other than the freelancer loads the link. The client page says the sender can see when it's opened.
+- 2026-12-18: The client must tick every deliverable, the revision rounds, each milestone and each exclusion to accept; `accept_proposal` checks this in the database. One acceptance per version. Clients can leave questions instead.
+- 2026-12-18: Accepting creates the deal's `scope_baselines` row. Database triggers (`refuse_changes`, `lock_sent_proposals`) make baselines, acceptances, sent versions and sent proposals permanent, even for the database owner.
+- 2026-12-18: Open issue: because sent versions can't be deleted, a freelancer account with sent proposals can't be deleted. Decide before other freelancers sign up.
+- 2026-12-18: Destructive tests run only as rolled-back SQL in `supabase/tests/`, never against live data from the app.
