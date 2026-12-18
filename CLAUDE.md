@@ -1,0 +1,78 @@
+# Agreed (working name): project brief
+
+## App
+Agreed is a client agreement tool for freelancers. The freelancer tracks leads and clients, builds a proposal and sends the client a link. The client reviews and accepts it line by line without an account. The accepted proposal becomes a locked scope baseline. Change requests, revisions and milestone sign-offs are all recorded against that baseline.
+
+## Users
+Me first (web design work through Dynova), later independent web designers and small web agencies in Canada. Prices in CAD.
+
+## Stack
+- Plain HTML, CSS and JavaScript (no framework)
+- Supabase: auth, Postgres
+- Hosted on GitHub Pages
+- No AI in v1
+
+## Rules
+- Keep it simple and readable for a beginner.
+- Mobile-first for the client view, desktop-first for the freelancer view.
+- One feature at a time.
+- Explain changes in plain words.
+- Don't add features I didn't ask for. Suggest them instead.
+- Don't commit or push until I say so.
+
+## Security
+- Every table must have row-level security (RLS) so a freelancer only sees their own data. Test this whenever you add a table.
+- Client links use a long random token and reach only that one deal, through Postgres functions, never direct table access.
+- Accepted baselines and recorded approvals can never be edited or deleted. Changes happen only through new change requests.
+- Never put secret keys in front-end code.
+- The repo is public: keep a `.gitignore`, and never commit `.env` files or the Supabase `service_role` key.
+
+## Setup
+- This folder is my GitHub repo (cloned with GitHub Desktop). Don't create a new repo.
+- Work against my cloud Supabase project. No Docker, no local Supabase.
+
+## Standards
+- CAD and YYYY-MM-DD dates.
+- Semantic HTML, labelled form fields, good colour contrast, and everything usable by keyboard.
+
+## Cost
+The app is released free. Stay on free plans (Supabase Free, GitHub Pages) and don't add anything with a monthly cost without asking me.
+
+## v1 shortcuts
+- No emails sent by the app: a "Send via my email" button opens my own email app instead.
+- Follow-ups are an in-app list.
+- The client confirms by typing their name and email (no email verification).
+- Deliverables are links, not uploaded files.
+- No AI scope check.
+- No templates (duplicate a past proposal instead).
+- No tax lines, no billing, no landing page.
+- One freelancer per account.
+
+## Response style
+- Be brief. No preamble, no recap of what you just did.
+- After a change, reply with: files changed, and what to test.
+- Don't print whole files back. Show only the changed lines.
+- Ask before reading files I didn't point you to.
+
+## Learning
+I'm a UX designer becoming a UX engineer. When you introduce a new technical concept, end your reply with "New concept:" plus a 1-2 sentence plain-language explanation for a designer, ending with why it matters for UX.
+
+## Notion upkeep
+My project documentation lives in Notion under the "Freelancer Agreement App" page: https://app.notion.com/p/43a188e9e83d81b79641e06d63d2b58b
+
+Don't update Notion after every step. Do it all at once when I say "wrap up" (or before I clear or end the session). First add any decisions we made to the Decisions log below, then use the Notion tools to:
+
+1. **Backlog & Roadmap** (https://app.notion.com/p/43a188e9e83d8163bf14d3dcd7655f1d): set the matching item to In progress or Done (Done only once its "Check it works" list passed), and add a dated note with the commit. Add new rows for unplanned work or open bugs.
+2. **Shortcuts**: if we skip or simplify a feature, add a backlog row with "Shortcut deferred" ticked, a Release and "Add when". Also add it to the shortcuts table on Back Burner Features (https://app.notion.com/p/43a188e9e83d8124be1ffb875f99e0bd) and the roadmap table on Future Iteration & Test Plan (https://app.notion.com/p/43a188e9e83d81ac9419d15005e49e3f).
+3. **Tests**: record test results (task success, SUS score, bugs found) in the matching Test item's Notes.
+4. **UX Engineer Learning Notes** (https://app.notion.com/p/43a188e9e83d8150bc21f32e04f45dbb): add each "New concept" to the Learning log table (Date | Concept | What I learned | Where it came up). Skip concepts already on the page or on Grommet's learning notes.
+5. **Project page**: when the GitHub repo exists, fill in the "GitHub repo:" line.
+6. When every item in a release is Done, mark that version shipped on the roadmap and move the next release's items to Up next.
+7. **Token Usage** (https://app.notion.com/p/43a188e9e83d81068e36d944c25dc081): at the end of each session, run `npx ccusage@latest daily --json`, and add or update one row for today with Source "Claude Code (build)", Date, Input, Output and Cache tokens (use 0 if none), Est. cost (USD), Model, and the backlog items worked on. Never log more than one row per day; update today's row instead. If ccusage won't run, log what /cost or /usage shows.
+8. **Vibe Coding Build Guide** (https://app.notion.com/p/43a188e9e83d81a7969ece2a244d5f27): in the Progress checklist, tick each step whose "Check it works" list passed and is committed.
+
+Only add or update. Never delete Notion content. Tell me in one line what you updated. If the Notion tools aren't connected, list the updates for me instead.
+
+## Decisions log
+- 2026-12-17: Project folder is `~/Documents/GitHub/rivetclients`. Skeleton files sit at the root so GitHub Pages can serve them: `index.html` + `app.js` (freelancer app), `client.html` + `client.js` (client's no-login view), shared `styles.css`.
+- 2026-12-17: Client links put the token after `#` (`client.html#<token>`), so it isn't sent to GitHub Pages' servers or leaked to other sites in the Referer header.

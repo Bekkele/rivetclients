@@ -1,0 +1,93 @@
+/* Agreed: shared styles for the freelancer app and the client view */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --text: #1a1a1a;
+  --text-muted: #555;       /* 7:1 on white */
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --border: #d0d0d0;
+  --accent: #1d4ed8;        /* blue, 6.7:1 on white */
+  --focus: #1d4ed8;
+  --radius: 0.5rem;
+  --space: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* A clear outline for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Hidden until a keyboard user tabs to it */
+.skip-link {
+  position: absolute;
+  left: var(--space);
+  top: -3rem;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+}
+.skip-link:focus {
+  top: var(--space);
+}
+
+main {
+  padding: var(--space);
+}
+
+/* ---------- Freelancer app: desktop-first ---------- */
+.freelancer .app-header {
+  display: flex;
+  align-items: center;
+  padding: var(--space) calc(var(--space) * 2);
+  border-bottom: 1px solid var(--border);
+}
+
+.freelancer .logo {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.freelancer main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: calc(var(--space) * 2);
+}
+
+/* Smaller screens: tighten the spacing */
+@media (max-width: 48rem) {
+  .freelancer .app-header,
+  .freelancer main {
+    padding: var(--space);
+  }
+}
+
+/* ---------- Client view: mobile-first ---------- */
+.client main {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* Bigger screens: more breathing room */
+@media (min-width: 48rem) {
+  .client main {
+    padding: calc(var(--space) * 3) calc(var(--space) * 2);
+  }
+}
