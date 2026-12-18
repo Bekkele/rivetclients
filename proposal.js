@@ -1,6 +1,7 @@
 // Rivet Clients: proposal builder (step 2a)
 // Runs the "Proposal" section on a deal's page.
-// Uses things from app.js: db, deals, proposals, clientName, el, money,
+// Uses things from app.js: db, clients, deals, proposals, proposalVersions,
+// proposalOpens, loadData, clientName, toISODate, el, money,
 // showMessage and setFormBusy.
 
 // ---------- Page elements ----------
@@ -21,6 +22,14 @@ const proposalMessageEl = document.getElementById("proposal-message");
 const addDeliverableButton = document.getElementById("add-deliverable");
 const addMilestoneButton = document.getElementById("add-milestone");
 const addExclusionButton = document.getElementById("add-exclusion");
+const proposalSendButton = document.getElementById("proposal-send");
+const sharePanel = document.getElementById("share-panel");
+const shareSentEl = document.getElementById("share-sent");
+const shareOpenedEl = document.getElementById("share-opened");
+const shareLinkInput = document.getElementById("share-link");
+const shareCopyButton = document.getElementById("share-copy");
+const shareEmailLink = document.getElementById("share-email");
+const shareMessageEl = document.getElementById("share-message");
 
 let shownDealId = null;  // the deal whose proposal is on screen
 let rowCount = 0;        // gives every row's inputs a unique id, so labels work
@@ -61,7 +70,15 @@ addExclusionButton.addEventListener("click", () => {
 // Live total: recalculate whenever anything in the deliverables changes
 deliverableList.addEventListener("input", updateTotal);
 
-proposalForm.addEventListener("submit", handleSaveProposal);
+proposalForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await saveDraft();
+});
+proposalSendButton.addEventListener("click", handleSendProposal);
+shareCopyButton.addEventListener("click", handleCopyLink);
+
+// Select the whole link when the box is focused, ready to copy
+shareLinkInput.addEventListener("focus", () => shareLinkInput.select());
 
 // ======================================================
 // Showing a deal's proposal
@@ -82,6 +99,94 @@ function showProposal(deal, force) {
   } else {
     showEditor(false, "");
     fillCopyOptions(deal);
+  }
+  renderSharePanel(deal, proposal);
+}
+
+// ======================================================
+// Sent proposals: the link, opens and the email button
+// ======================================================
+
+function renderSharePanel(deal, proposal) {
+  showMessage(shareMessageEl, "");
+  const latest = proposal
+    ? proposalVersions
+        .filter((v) => v.proposal_id === proposal.id)
+        .sort((a, b) => b.version - a.version)[0]
+    : null;
+
+  sharePanel.hidden = !latest;
+  proposalSendButton.hidden = !proposal || proposal.status !== "draft";
+  if (!latest) return;
+
+  // Sent and opened
+  shareSentEl.textContent = `${toISODate(new Date(latest.sent_at))} (version ${latest.version})`;
+  const opens = proposalOpens.filter((o) => o.version_id === latest.id);
+  if (opens.length === 0) {
+    shareOpenedEl.textContent = "Not opened yet";
+  } else {
+    const lastOpen = toISODate(new Date(opens[opens.length - 1].opened_at));
+    const times = opens.length === 1 ? "1 time" : `${opens.length} times`;
+    shareOpenedEl.textContent = `${lastOpen} (opened ${times})`;
+  }
+
+  // The client's link. The token goes after #, so it's never sent to the web server.
+  const link = new URL("client.html", window.location.href).href + "#" + latest.token;
+  shareLinkInput.value = link;
+
+  // "Send via my email" opens your own email app with everything filled in
+  const client = clients.find((c) => c.id === deal.client_id);
+  const firstName = client ? client.name.split(" ")[0] : "";
+  const subject = `Proposal: ${deal.title}`;
+  const body =
+    `Hi ${firstName},\n\n` +
+    `Here's my proposal for ${deal.title}. You can read it and accept each part here:\n\n` +
+    `${link}\n\n` +
+    `Let me know if you have any questions.\n\nThanks!`;
+  shareEmailLink.href =
+    "mailto:" + encodeURIComponent(client && client.email ? client.email : "") +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
+}
+
+async function handleSendProposal() {
+  // Check required fields first, then save, so what's sent matches the screen
+  if (!proposalForm.reportValidity()) return;
+  const saved = await saveDraft();
+  if (!saved) return;
+
+  const ok = window.confirm(
+    "Send this proposal?\n\nIt will be saved as version 1 and you'll get a link for your client. " +
+    "You won't be able to edit it after sending."
+  );
+  if (!ok) return;
+
+  const proposal = proposals.find((p) => p.deal_id === shownDealId);
+  setFormBusy(proposalForm, true);
+  const { error } = await db.rpc("send_proposal", { p_proposal_id: proposal.id });
+  setFormBusy(proposalForm, false);
+
+  if (error) {
+    showMessage(proposalMessageEl, "Couldn't send the proposal: " + error.message, true);
+    return;
+  }
+
+  // Reload everything (the deal's stage has changed too), then redraw this deal
+  await loadData();
+  const deal = deals.find((d) => d.id === proposal.deal_id);
+  showProposal(deal, true);
+  showMessage(shareMessageEl, "Sent. Copy the link or email it to your client.");
+  shareLinkInput.focus();
+}
+
+async function handleCopyLink() {
+  try {
+    await navigator.clipboard.writeText(shareLinkInput.value);
+    showMessage(shareMessageEl, "Link copied.");
+  } catch {
+    // Some browsers block the clipboard: select the text so it can be copied by hand
+    shareLinkInput.focus();
+    showMessage(shareMessageEl, "Press Ctrl+C (or Cmd+C) to copy the selected link.");
   }
 }
 
@@ -266,8 +371,8 @@ function collectProposal() {
   };
 }
 
-async function handleSaveProposal(event) {
-  event.preventDefault();
+// Saves the editor as a draft. Returns true if it worked.
+async function saveDraft() {
   const dealId = shownDealId;
   const existing = proposals.find((p) => p.deal_id === dealId);
   const changes = collectProposal();
@@ -281,14 +386,16 @@ async function handleSaveProposal(event) {
 
   if (error) {
     showMessage(proposalMessageEl, "Couldn't save the proposal: " + error.message, true);
-    return;
+    return false;
   }
 
   proposals = existing
     ? proposals.map((p) => (p.id === data.id ? data : p))
     : [...proposals, data];
   proposalStatusEl.textContent = "Draft";
+  proposalSendButton.hidden = false;   // a saved draft can be sent
   showMessage(proposalMessageEl, "Draft saved.");
+  return true;
 }
 
 function newId() {

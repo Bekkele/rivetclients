@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -152,6 +152,26 @@
         <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
           <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
 
+          <!-- Shown once the proposal has been sent -->
+          <div id="share-panel" class="card share-panel" hidden>
+            <dl class="details">
+              <dt>Sent</dt>
+              <dd id="share-sent"></dd>
+              <dt>Opened</dt>
+              <dd id="share-opened"></dd>
+            </dl>
+
+            <label for="share-link">Client link</label>
+            <input id="share-link" type="text" readonly>
+            <p class="hint">Anyone with this link can see the proposal, so only send it to your client.</p>
+
+            <div class="actions">
+              <button id="share-copy" type="button">Copy link</button>
+              <a id="share-email" class="button secondary" href="#">Send via my email</a>
+            </div>
+            <p id="share-message" class="message" role="status"></p>
+          </div>
+
           <!-- Shown when the deal has no proposal yet -->
           <div id="proposal-start" class="card">
             <p>This deal has no proposal yet.</p>
@@ -200,6 +220,7 @@
 
             <div class="actions">
               <button type="submit">Save draft</button>
+              <button id="proposal-send" type="button" class="secondary">Send to client…</button>
             </div>
           </form>
           <p id="proposal-message" class="message" role="status"></p>
@@ -210,7 +231,7 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=5"></script>
-  <script src="proposal.js?v=5"></script>
+  <script src="app.js?v=6"></script>
+  <script src="proposal.js?v=6"></script>
 </body>
 </html>

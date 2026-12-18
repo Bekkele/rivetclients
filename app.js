@@ -64,6 +64,8 @@ let db = null;       // the Supabase connection
 let clients = [];    // this freelancer's clients
 let deals = [];      // this freelancer's deals
 let proposals = [];  // this freelancer's proposals (see proposal.js)
+let proposalVersions = [];  // frozen copies made when a proposal is sent
+let proposalOpens = [];     // each time a client opened a link
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -90,6 +92,8 @@ function start() {
         clients = [];
         deals = [];
         proposals = [];
+        proposalVersions = [];
+        proposalOpens = [];
         history.replaceState(null, "", window.location.pathname);
       }
       // Move keyboard focus to the new screen's heading (not on first load)
@@ -168,13 +172,16 @@ async function loadData() {
   showMessage(loadMessageEl, "Loading your deals…");
 
   // Row-level security makes sure these only return this freelancer's rows
-  const [clientsResult, dealsResult, proposalsResult] = await Promise.all([
+  const results = await Promise.all([
     db.from("clients").select("*").order("name"),
     db.from("deals").select("*").order("created_at"),
     db.from("proposals").select("*"),
+    db.from("proposal_versions").select("id, deal_id, proposal_id, version, token, total_cad, sent_at"),
+    db.from("proposal_opens").select("version_id, opened_at").order("opened_at"),
   ]);
+  const [clientsResult, dealsResult, proposalsResult, versionsResult, opensResult] = results;
 
-  const error = clientsResult.error || dealsResult.error || proposalsResult.error;
+  const error = results.map((result) => result.error).find(Boolean);
   if (error) {
     showMessage(loadMessageEl, "Couldn't load your data: " + error.message, true);
     return;
@@ -183,6 +190,8 @@ async function loadData() {
   clients = clientsResult.data;
   deals = dealsResult.data;
   proposals = proposalsResult.data;
+  proposalVersions = versionsResult.data;
+  proposalOpens = opensResult.data;
   showMessage(loadMessageEl, "");
   renderAll();
   showView(false);

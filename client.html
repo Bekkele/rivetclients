@@ -8,17 +8,54 @@
   <!-- Don't tell other sites which page a visitor came from -->
   <meta name="referrer" content="no-referrer">
   <title>Your proposal</title>
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body class="client">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <main id="main" tabindex="-1">
-    <h1>Your proposal</h1>
     <p id="status" role="status">Loading…</p>
+
+    <!-- client.js fills this in once the proposal loads -->
+    <article id="proposal" hidden>
+      <header class="proposal-header">
+        <h1 id="p-title"></h1>
+        <p id="p-meta" class="meta"></p>
+      </header>
+
+      <p id="p-intro" class="intro"></p>
+
+      <section aria-labelledby="deliverables-heading">
+        <h2 id="deliverables-heading">What's included</h2>
+        <ul id="p-deliverables" class="item-list"></ul>
+        <p class="client-total">Total <strong id="p-total"></strong> <span class="meta">CAD, before tax</span></p>
+      </section>
+
+      <section aria-labelledby="revisions-heading">
+        <h2 id="revisions-heading">Revisions</h2>
+        <p id="p-revisions"></p>
+      </section>
+
+      <section id="timeline-section" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">Timeline</h2>
+        <ol id="p-milestones" class="item-list"></ol>
+      </section>
+
+      <section id="payment-section" aria-labelledby="payment-heading">
+        <h2 id="payment-heading">Payment terms</h2>
+        <p id="p-payment" class="intro"></p>
+      </section>
+
+      <section id="exclusions-section" aria-labelledby="exclusions-heading">
+        <h2 id="exclusions-heading">Not included</h2>
+        <ul id="p-exclusions" class="item-list"></ul>
+      </section>
+
+      <p id="p-tracking" class="meta tracking"></p>
+    </article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="client.js?v=1"></script>
+  <script src="client.js?v=6"></script>
 </body>
 </html>

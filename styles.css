@@ -156,6 +156,22 @@ button.secondary {
   color: var(--accent);
   background: var(--bg);
 }
+
+/* A link that looks like a button (e.g. "Send via my email") */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+}
+a.button.secondary {
+  color: var(--accent);
+  background: var(--bg);
+}
 button:disabled {
   opacity: 0.6;
   cursor: wait;
@@ -366,6 +382,14 @@ input.short {
   max-width: 8rem;
 }
 
+/* Sent proposal: link, opens and email button */
+.share-panel {
+  margin-bottom: var(--space);
+}
+.share-panel .details {
+  margin: 0 0 var(--space);
+}
+
 /* Smaller screens: stack each row's fields */
 @media (max-width: 48rem) {
   .row-deliverable,
@@ -399,6 +423,55 @@ input.short {
 .client main {
   max-width: 40rem;
   margin: 0 auto;
+}
+
+.client h1 {
+  margin-bottom: 0.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.client h2 {
+  margin-top: calc(var(--space) * 2);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Keep the freelancer's line breaks */
+.intro {
+  white-space: pre-line;
+}
+
+.item-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+/* Name on the left, price or date on the right */
+.item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space);
+}
+.item .meta {
+  margin-top: 0.25rem;
+}
+
+.client-total {
+  margin: var(--space) 0 0;
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.tracking {
+  margin-top: calc(var(--space) * 3);
 }
 
 /* Bigger screens: more breathing room */
