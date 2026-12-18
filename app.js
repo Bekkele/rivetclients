@@ -35,7 +35,17 @@ const passwordInput = document.getElementById("password");
 const authMessageEl = document.getElementById("auth-message");
 
 const homeView = document.getElementById("home-view");
-const dealView = document.getElementById("deal-view");
+const detailView = document.getElementById("detail-view");
+const detailHeading = document.getElementById("detail-heading");
+const detailList = document.getElementById("detail-list");
+const stageBox = document.getElementById("stage-box");
+const followUpListEl = document.getElementById("follow-up-list");
+const followUpMessageEl = document.getElementById("follow-up-message");
+const followUpForm = document.getElementById("follow-up-form");
+const followUpDateInput = document.getElementById("follow-up-on");
+const followUpNoteInput = document.getElementById("follow-up-note");
+const followUpClearButton = document.getElementById("follow-up-clear");
+const followUpFormMessageEl = document.getElementById("follow-up-form-message");
 const loadMessageEl = document.getElementById("load-message");
 const boardEl = document.getElementById("board");
 const clientListEl = document.getElementById("client-list");
@@ -97,8 +107,10 @@ function start() {
   clientForm.addEventListener("submit", handleAddClient);
   dealForm.addEventListener("submit", handleAddDeal);
   stageForm.addEventListener("submit", handleSaveStage);
+  followUpForm.addEventListener("submit", handleSaveFollowUp);
+  followUpClearButton.addEventListener("click", handleClearFollowUp);
 
-  // The address after # decides which view shows: the board, or one deal
+  // The address after # decides which view shows: home, one deal or one client
   window.addEventListener("hashchange", () => showView(true));
 }
 
@@ -167,9 +179,15 @@ async function loadData() {
   clients = clientsResult.data;
   deals = dealsResult.data;
   showMessage(loadMessageEl, "");
+  renderAll();
+  showView(false);
+}
+
+// Redraw everything on the home screen
+function renderAll() {
+  renderFollowUps();
   renderClients();
   renderBoard();
-  showView(false);
 }
 
 // ======================================================
@@ -186,7 +204,7 @@ function renderBoard() {
     const headingId = "stage-" + stage.key;
     column.setAttribute("aria-labelledby", headingId);
     column.append(
-      el("h2", { id: headingId, textContent: `${stage.label} (${stageDeals.length})` })
+      el("h3", { id: headingId, textContent: `${stage.label} (${stageDeals.length})` })
     );
 
     if (stageDeals.length === 0) {
@@ -218,7 +236,7 @@ function renderClients() {
   }
   for (const client of clients) {
     const item = el("li");
-    item.append(el("strong", { textContent: client.name }));
+    item.append(el("a", { href: "#client/" + client.id, textContent: client.name }));
     if (client.company) item.append(" · " + client.company);
     clientListEl.append(item);
   }
@@ -299,34 +317,150 @@ async function handleAddDeal(event) {
 }
 
 // ======================================================
-// Deal page
+// Follow-up list (home screen)
 // ======================================================
 
-// Shows the board, or one deal if the address ends in #deal/<id>
+// Everything with a follow-up date of today or earlier, oldest first
+function renderFollowUps() {
+  const today = todayISO();
+  const due = [
+    ...deals.map((row) => ({ kind: "deal", row })),
+    ...clients.map((row) => ({ kind: "client", row })),
+  ]
+    .filter((item) => item.row.follow_up_on && item.row.follow_up_on <= today)
+    .sort((a, b) => a.row.follow_up_on.localeCompare(b.row.follow_up_on));
+
+  followUpListEl.replaceChildren();
+  if (due.length === 0) {
+    followUpListEl.append(el("li", { className: "empty", textContent: "Nothing to follow up on today." }));
+    return;
+  }
+
+  for (const { kind, row } of due) {
+    const name = kind === "deal" ? row.title : row.name;
+    const item = el("li", { className: "follow-up" });
+
+    const text = el("div");
+    text.append(el("a", { href: `#${kind}/${row.id}`, textContent: name }));
+    text.append(" · " + (kind === "deal" ? "Deal" : "Client"));
+    const when = row.follow_up_on < today ? `Overdue since ${row.follow_up_on}` : "Due today";
+    text.append(el("span", { className: "deal-meta", textContent: when }));
+    if (row.follow_up_note) {
+      text.append(el("span", { className: "deal-meta", textContent: row.follow_up_note }));
+    }
+
+    const buttons = el("div", { className: "actions" });
+    const doneButton = el("button", { type: "button", className: "secondary", textContent: "Done" });
+    doneButton.setAttribute("aria-label", `Done: ${name}`);
+    doneButton.addEventListener("click", () => {
+      saveFollowUp(kind, row.id, { follow_up_on: null, follow_up_note: null }, followUpMessageEl,
+        `Marked "${name}" as done.`);
+    });
+    const pushButton = el("button", { type: "button", className: "secondary", textContent: "Push back a week" });
+    pushButton.setAttribute("aria-label", `Push back a week: ${name}`);
+    pushButton.addEventListener("click", () => {
+      const nextWeek = addDays(today, 7);
+      saveFollowUp(kind, row.id, { follow_up_on: nextWeek }, followUpMessageEl,
+        `Moved "${name}" to ${nextWeek}.`);
+    });
+    buttons.append(doneButton, pushButton);
+
+    item.append(text, buttons);
+    followUpListEl.append(item);
+  }
+}
+
+// Saves follow-up changes to one deal or client, then redraws the screen
+async function saveFollowUp(kind, id, changes, messageEl, successText) {
+  const table = kind === "deal" ? "deals" : "clients";
+  const { data, error } = await db.from(table).update(changes).eq("id", id).select().single();
+
+  if (error) {
+    showMessage(messageEl, "Couldn't save the follow-up: " + error.message, true);
+    return;
+  }
+
+  if (kind === "deal") {
+    deals = deals.map((d) => (d.id === id ? data : d));
+  } else {
+    clients = clients.map((c) => (c.id === id ? data : c));
+  }
+  renderAll();
+  showView(false);
+  showMessage(messageEl, successText);
+}
+
+// ======================================================
+// Detail page: one deal (#deal/<id>) or one client (#client/<id>)
+// ======================================================
+
+// Shows home, or the deal or client named in the address
 function showView(moveFocus) {
-  const match = window.location.hash.match(/^#deal\/(.+)$/);
-  const deal = match ? deals.find((d) => d.id === match[1]) : null;
+  const match = window.location.hash.match(/^#(deal|client)\/(.+)$/);
+  const kind = match ? match[1] : null;
+  const list = kind === "deal" ? deals : clients;
+  const row = match ? list.find((item) => item.id === match[2]) : null;
 
-  homeView.hidden = Boolean(deal);
-  dealView.hidden = !deal;
-  showMessage(stageMessageEl, "");
+  homeView.hidden = Boolean(row);
+  detailView.hidden = !row;
 
-  if (deal) {
-    document.getElementById("deal-heading").textContent = deal.title;
-    document.getElementById("deal-client-name").textContent = clientName(deal.client_id);
-    document.getElementById("deal-value-text").textContent = money.format(deal.value_cad);
-    stageSelect.value = deal.stage;
-    stageForm.dataset.dealId = deal.id;
+  if (row) {
+    showMessage(stageMessageEl, "");
+    showMessage(followUpFormMessageEl, "");
+    detailList.replaceChildren();
+
+    if (kind === "deal") {
+      detailHeading.textContent = row.title;
+      addDetail("Client", clientName(row.client_id));
+      addDetail("Value", money.format(row.value_cad));
+      addDetail("Stage", stageLabel(row.stage));
+      stageSelect.value = row.stage;
+    } else {
+      detailHeading.textContent = row.name;
+      addDetail("Company", row.company || "—");
+      addDetail("Email", row.email || "—");
+      addDetail("Notes", row.notes || "—");
+    }
+    addDetail("Follow up on", row.follow_up_on || "Not set");
+
+    stageBox.hidden = kind !== "deal";
+    followUpForm.dataset.kind = kind;
+    followUpForm.dataset.id = row.id;
+    followUpDateInput.value = row.follow_up_on || "";
+    followUpNoteInput.value = row.follow_up_note || "";
   }
 
   if (moveFocus) {
-    (deal ? dealView : homeView).querySelector("h1").focus();
+    (row ? detailView : homeView).querySelector("h1").focus();
   }
+}
+
+function addDetail(label, value) {
+  detailList.append(el("dt", { textContent: label }), el("dd", { textContent: value }));
+}
+
+async function handleSaveFollowUp(event) {
+  event.preventDefault();
+  const { kind, id } = followUpForm.dataset;
+  setFormBusy(followUpForm, true);
+  await saveFollowUp(kind, id, {
+    follow_up_on: followUpDateInput.value,
+    follow_up_note: followUpNoteInput.value.trim() || null,
+  }, followUpFormMessageEl, `Follow-up saved for ${followUpDateInput.value}.`);
+  setFormBusy(followUpForm, false);
+}
+
+async function handleClearFollowUp() {
+  const { kind, id } = followUpForm.dataset;
+  setFormBusy(followUpForm, true);
+  await saveFollowUp(kind, id, { follow_up_on: null, follow_up_note: null },
+    followUpFormMessageEl, "Follow-up cleared.");
+  setFormBusy(followUpForm, false);
 }
 
 async function handleSaveStage(event) {
   event.preventDefault();
-  const dealId = stageForm.dataset.dealId;
+  const dealId = followUpForm.dataset.id;
   const newStage = stageSelect.value;
 
   setFormBusy(stageForm, true);
@@ -343,9 +477,10 @@ async function handleSaveStage(event) {
     return;
   }
 
-  // Swap in the updated deal and redraw the board
+  // Swap in the updated deal and redraw the screen
   deals = deals.map((d) => (d.id === dealId ? data : d));
-  renderBoard();
+  renderAll();
+  showView(false);
   showMessage(stageMessageEl, `Moved to ${stageLabel(newStage)}.`);
 }
 
@@ -368,6 +503,22 @@ function el(tag, props = {}) {
 function clientName(clientId) {
   const client = clients.find((c) => c.id === clientId);
   return client ? client.name : "Unknown client";
+}
+
+// Today's date as YYYY-MM-DD, using the computer's own time zone
+function todayISO() {
+  return toISODate(new Date());
+}
+
+// A YYYY-MM-DD date plus some days, as YYYY-MM-DD
+function addDays(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return toISODate(new Date(year, month - 1, day + days));
+}
+
+function toISODate(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function stageLabel(key) {

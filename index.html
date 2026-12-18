@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,11 +44,19 @@
     <!-- Screen 2: signed in -->
     <section id="signed-in" hidden>
 
-      <!-- Home: deals board, plus forms to add deals and clients -->
+      <!-- Home: follow-ups, deals board, plus forms to add deals and clients -->
       <div id="home-view">
-        <h1 tabindex="-1">Deals</h1>
+        <h1 tabindex="-1">Home</h1>
         <p id="load-message" class="message" role="status"></p>
 
+        <!-- Anything with a follow-up date of today or earlier -->
+        <section class="card follow-ups" aria-labelledby="follow-ups-title">
+          <h2 id="follow-ups-title">Follow up</h2>
+          <ul id="follow-up-list" class="plain-list"></ul>
+          <p id="follow-up-message" class="message" role="status"></p>
+        </section>
+
+        <h2 class="section-title">Deals</h2>
         <!-- app.js builds one column per stage in here -->
         <div id="board" class="board" role="region" aria-label="Deals board" tabindex="0"></div>
 
@@ -102,31 +110,49 @@
         </div>
       </div>
 
-      <!-- Deal page: opened from the board (address ends in #deal/<id>) -->
-      <div id="deal-view" hidden>
-        <p><a href="#">← All deals</a></p>
-        <h1 id="deal-heading" tabindex="-1"></h1>
-        <dl class="details">
-          <dt>Client</dt>
-          <dd id="deal-client-name"></dd>
-          <dt>Value</dt>
-          <dd id="deal-value-text"></dd>
-        </dl>
+      <!-- Detail page for one deal (#deal/<id>) or one client (#client/<id>) -->
+      <div id="detail-view" hidden>
+        <p><a href="#">← Home</a></p>
+        <h1 id="detail-heading" tabindex="-1"></h1>
+        <!-- app.js fills in the details -->
+        <dl id="detail-list" class="details"></dl>
 
-        <form id="stage-form" class="card stage-form">
-          <label for="deal-stage">Stage</label>
-          <select id="deal-stage" name="stage"></select>
-          <div class="actions">
-            <button type="submit">Save stage</button>
+        <div class="detail-forms">
+          <!-- Deals only -->
+          <div id="stage-box">
+            <form id="stage-form" class="card">
+              <label for="deal-stage">Stage</label>
+              <select id="deal-stage" name="stage"></select>
+              <div class="actions">
+                <button type="submit">Save stage</button>
+              </div>
+            </form>
+            <p id="stage-message" class="message" role="status"></p>
           </div>
-        </form>
-        <p id="stage-message" class="message" role="status"></p>
+
+          <!-- Deals and clients -->
+          <div>
+            <form id="follow-up-form" class="card">
+              <label for="follow-up-on">Follow up on</label>
+              <input id="follow-up-on" name="follow_up_on" type="date" required>
+
+              <label for="follow-up-note">Note <span class="optional">(optional)</span></label>
+              <input id="follow-up-note" name="follow_up_note" type="text" maxlength="200">
+
+              <div class="actions">
+                <button type="submit">Save follow-up</button>
+                <button id="follow-up-clear" type="button" class="secondary">Clear</button>
+              </div>
+            </form>
+            <p id="follow-up-form-message" class="message" role="status"></p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
