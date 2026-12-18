@@ -39,6 +39,7 @@ const detailView = document.getElementById("detail-view");
 const detailHeading = document.getElementById("detail-heading");
 const detailList = document.getElementById("detail-list");
 const stageBox = document.getElementById("stage-box");
+const proposalSection = document.getElementById("proposal-section");
 const followUpListEl = document.getElementById("follow-up-list");
 const followUpMessageEl = document.getElementById("follow-up-message");
 const followUpForm = document.getElementById("follow-up-form");
@@ -62,6 +63,7 @@ const stageMessageEl = document.getElementById("stage-message");
 let db = null;       // the Supabase connection
 let clients = [];    // this freelancer's clients
 let deals = [];      // this freelancer's deals
+let proposals = [];  // this freelancer's proposals (see proposal.js)
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -87,6 +89,7 @@ function start() {
       } else {
         clients = [];
         deals = [];
+        proposals = [];
         history.replaceState(null, "", window.location.pathname);
       }
       // Move keyboard focus to the new screen's heading (not on first load)
@@ -165,12 +168,13 @@ async function loadData() {
   showMessage(loadMessageEl, "Loading your deals…");
 
   // Row-level security makes sure these only return this freelancer's rows
-  const [clientsResult, dealsResult] = await Promise.all([
+  const [clientsResult, dealsResult, proposalsResult] = await Promise.all([
     db.from("clients").select("*").order("name"),
     db.from("deals").select("*").order("created_at"),
+    db.from("proposals").select("*"),
   ]);
 
-  const error = clientsResult.error || dealsResult.error;
+  const error = clientsResult.error || dealsResult.error || proposalsResult.error;
   if (error) {
     showMessage(loadMessageEl, "Couldn't load your data: " + error.message, true);
     return;
@@ -178,6 +182,7 @@ async function loadData() {
 
   clients = clientsResult.data;
   deals = dealsResult.data;
+  proposals = proposalsResult.data;
   showMessage(loadMessageEl, "");
   renderAll();
   showView(false);
@@ -424,6 +429,10 @@ function showView(moveFocus) {
     addDetail("Follow up on", row.follow_up_on || "Not set");
 
     stageBox.hidden = kind !== "deal";
+    proposalSection.hidden = kind !== "deal";
+    // In proposal.js. Only redraws the editor when you open a deal,
+    // so saving a stage or follow-up doesn't wipe unsaved proposal edits.
+    if (kind === "deal") showProposal(row, moveFocus);
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";

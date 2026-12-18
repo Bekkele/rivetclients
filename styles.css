@@ -290,6 +290,95 @@ h2 {
   margin-top: calc(var(--space) * 1.5);
 }
 
+/* ---------- Proposal editor (deal page) ---------- */
+.proposal {
+  max-width: 52rem;
+  margin-top: calc(var(--space) * 2.5);
+}
+
+/* Small "Draft" / "Sent" label next to the heading */
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.copy-form {
+  margin-top: calc(var(--space) * 1.5);
+  padding-top: var(--space);
+  border-top: 1px solid var(--border);
+}
+
+fieldset {
+  margin: calc(var(--space) * 1.5) 0 0;
+  padding: var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+legend {
+  padding: 0 0.25rem;
+  font-weight: 700;
+}
+
+/* Numbered rows: deliverables, milestones, exclusions */
+.row-list {
+  margin: 0 0 var(--space);
+  padding-left: 1.5rem;
+}
+.row {
+  display: grid;
+  gap: 0 0.75rem;
+  align-items: end;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.row label {
+  margin-top: 0;
+  font-size: 0.875rem;
+}
+.row-deliverable {
+  grid-template-columns: 1fr 2fr 9rem auto;
+}
+.row-milestone {
+  grid-template-columns: 1fr 11rem auto;
+}
+.row-exclusion {
+  grid-template-columns: 1fr auto;
+}
+.row textarea {
+  min-height: 2.75rem;
+  resize: vertical;
+}
+
+.total {
+  margin: var(--space) 0 0;
+  font-size: 1.125rem;
+}
+
+input.short {
+  max-width: 8rem;
+}
+
+/* Smaller screens: stack each row's fields */
+@media (max-width: 48rem) {
+  .row-deliverable,
+  .row-milestone,
+  .row-exclusion {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .row .remove {
+    justify-self: start;
+  }
+}
+
 /* Smaller screens: stack the panels and forms */
 @media (max-width: 60rem) {
   .panels,

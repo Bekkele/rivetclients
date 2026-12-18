@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -147,12 +147,70 @@
             <p id="follow-up-form-message" class="message" role="status"></p>
           </div>
         </div>
+
+        <!-- Deals only: the proposal (proposal.js runs this part) -->
+        <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
+          <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
+
+          <!-- Shown when the deal has no proposal yet -->
+          <div id="proposal-start" class="card">
+            <p>This deal has no proposal yet.</p>
+            <div class="actions">
+              <button id="proposal-new" type="button">Start a proposal</button>
+            </div>
+            <form id="proposal-copy-form" class="copy-form">
+              <label for="proposal-copy-from">Or copy a past proposal from</label>
+              <select id="proposal-copy-from" name="copy_from" required></select>
+              <div class="actions">
+                <button type="submit" class="secondary">Copy proposal</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- The proposal editor -->
+          <form id="proposal-form" class="card" hidden>
+            <label for="proposal-intro">Intro</label>
+            <textarea id="proposal-intro" name="intro" rows="4"></textarea>
+
+            <fieldset>
+              <legend>Deliverables</legend>
+              <ol id="deliverable-list" class="row-list"></ol>
+              <button id="add-deliverable" type="button" class="secondary">Add deliverable</button>
+            </fieldset>
+            <p class="total">Total: <strong id="proposal-total">$0.00</strong> CAD</p>
+
+            <label for="proposal-revisions">Revision rounds included</label>
+            <input id="proposal-revisions" name="revision_rounds" type="number"
+                   min="0" max="20" step="1" required class="short">
+
+            <fieldset>
+              <legend>Timeline</legend>
+              <ol id="milestone-list" class="row-list"></ol>
+              <button id="add-milestone" type="button" class="secondary">Add milestone</button>
+            </fieldset>
+
+            <label for="proposal-payment">Payment terms</label>
+            <textarea id="proposal-payment" name="payment_terms" rows="3"></textarea>
+
+            <fieldset>
+              <legend>Exclusions (not included)</legend>
+              <ol id="exclusion-list" class="row-list"></ol>
+              <button id="add-exclusion" type="button" class="secondary">Add exclusion</button>
+            </fieldset>
+
+            <div class="actions">
+              <button type="submit">Save draft</button>
+            </div>
+          </form>
+          <p id="proposal-message" class="message" role="status"></p>
+        </section>
       </div>
     </section>
   </main>
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
+  <script src="proposal.js?v=5"></script>
 </body>
 </html>
