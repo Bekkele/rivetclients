@@ -78,3 +78,7 @@ Only add or update. Never delete Notion content. Tell me in one line what you up
 - 2026-12-17: Client links put the token after `#` (`client.html#<token>`), so it isn't sent to GitHub Pages' servers or leaked to other sites in the Referer header.
 - 2026-12-17: Product renamed from Agreed to Rivet Clients (repo stays `rivetclients`).
 - 2026-12-17: Supabase project `rivetclients` in Canada (Central), separate from Grommet's. RLS and API access are on automatically for new tables. Auth Site URL is the GitHub Pages address; `http://localhost:3000/**` is an allowed redirect.
+- 2026-12-17: GitHub Pages serves `main` / root at https://bekkele.github.io/rivetclients/.
+- 2026-12-17: Database changes live in numbered files in `supabase/` (run by hand in the SQL Editor), with RLS tests in `supabase/tests/`. Tables also revoke all access from `anon`.
+- 2026-12-17: Follow-ups are two columns (`follow_up_on`, `follow_up_note`) on clients and deals, one per item, not a separate table. "Push back a week" sets the date to 7 days from today.
+- 2026-12-17: Deal and client pages use hash addresses (`#deal/<id>`, `#client/<id>`) inside `index.html`.
