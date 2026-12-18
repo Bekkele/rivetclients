@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -159,6 +159,8 @@
               <dd id="share-sent"></dd>
               <dt>Opened</dt>
               <dd id="share-opened"></dd>
+              <dt>Accepted</dt>
+              <dd id="share-accepted"></dd>
             </dl>
 
             <label for="share-link">Client link</label>
@@ -170,6 +172,12 @@
               <a id="share-email" class="button secondary" href="#">Send via my email</a>
             </div>
             <p id="share-message" class="message" role="status"></p>
+
+            <!-- Questions the client left from their link -->
+            <div id="questions-box" hidden>
+              <h3>Questions from the client</h3>
+              <ul id="question-list" class="plain-list question-list"></ul>
+            </div>
           </div>
 
           <!-- Shown when the deal has no proposal yet -->
@@ -231,7 +239,7 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=6"></script>
-  <script src="proposal.js?v=6"></script>
+  <script src="app.js?v=7"></script>
+  <script src="proposal.js?v=7"></script>
 </body>
 </html>

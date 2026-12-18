@@ -389,6 +389,20 @@ input.short {
 .share-panel .details {
   margin: 0 0 var(--space);
 }
+.share-panel h3 {
+  margin: calc(var(--space) * 1.5) 0 0.5rem;
+  font-size: 1rem;
+}
+.question-list li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+.question-list p {
+  margin: 0;
+}
+.question-text {
+  white-space: pre-line;
+}
 
 /* Smaller screens: stack each row's fields */
 @media (max-width: 48rem) {
@@ -472,6 +486,116 @@ input.short {
 
 .tracking {
   margin-top: calc(var(--space) * 3);
+}
+
+/* ---------- Client page: tick to accept (phone-first) ---------- */
+.client fieldset {
+  margin: calc(var(--space) * 2) 0 0;
+  padding: 0;
+  border: 0;
+}
+/* Legends look like section headings */
+.client legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.tick-intro {
+  margin: calc(var(--space) * 1.5) 0 0;
+  font-weight: 600;
+}
+
+.check-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The whole row is the tap target: checkbox on the left, text on the right */
+.check-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.check-item input[type="checkbox"] {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0.1rem 0 0;
+  accent-color: var(--accent);
+}
+.check-item label {
+  flex: 1;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+.check-item .item-top,
+.check-item .meta {
+  display: flex;
+}
+.check-item .meta {
+  margin-top: 0.25rem;
+}
+
+.payment {
+  margin-top: calc(var(--space) * 2);
+}
+.client .payment h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.accept-box {
+  margin-top: calc(var(--space) * 2);
+  padding: var(--space);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.progress {
+  margin: 0 0 var(--space);
+  font-weight: 600;
+}
+.progress.done {
+  color: #166534;                 /* green, 7:1 on the light grey */
+}
+
+button.wide {
+  width: 100%;
+  margin-top: var(--space);
+}
+
+/* Green "accepted" message */
+.banner {
+  margin: calc(var(--space) * 1.5) 0 0;
+  padding: var(--space);
+  font-weight: 600;
+  color: #14532d;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: var(--radius);
+}
+
+.question-box {
+  margin-top: calc(var(--space) * 2);
+  padding: var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.question-box summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.question-box form {
+  margin-top: var(--space);
 }
 
 /* Bigger screens: more breathing room */

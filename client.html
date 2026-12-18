@@ -8,7 +8,7 @@
   <!-- Don't tell other sites which page a visitor came from -->
   <meta name="referrer" content="no-referrer">
   <title>Your proposal</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body class="client">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,37 +25,78 @@
 
       <p id="p-intro" class="intro"></p>
 
-      <section aria-labelledby="deliverables-heading">
-        <h2 id="deliverables-heading">What's included</h2>
-        <ul id="p-deliverables" class="item-list"></ul>
-        <p class="client-total">Total <strong id="p-total"></strong> <span class="meta">CAD, before tax</span></p>
-      </section>
+      <!-- Shown once the proposal has been accepted -->
+      <p id="accepted-banner" class="banner" tabindex="-1" hidden></p>
 
-      <section aria-labelledby="revisions-heading">
-        <h2 id="revisions-heading">Revisions</h2>
-        <p id="p-revisions"></p>
-      </section>
+      <form id="accept-form" novalidate>
+        <p id="tick-intro" class="tick-intro">Tick each item to accept it.</p>
 
-      <section id="timeline-section" aria-labelledby="timeline-heading">
-        <h2 id="timeline-heading">Timeline</h2>
-        <ol id="p-milestones" class="item-list"></ol>
-      </section>
+        <fieldset>
+          <legend>What's included</legend>
+          <ul id="p-deliverables" class="check-list"></ul>
+          <p class="client-total">Total <strong id="p-total"></strong> <span class="meta">CAD, before tax</span></p>
+        </fieldset>
 
-      <section id="payment-section" aria-labelledby="payment-heading">
-        <h2 id="payment-heading">Payment terms</h2>
-        <p id="p-payment" class="intro"></p>
-      </section>
+        <fieldset>
+          <legend>Revisions</legend>
+          <ul id="p-revisions" class="check-list"></ul>
+        </fieldset>
 
-      <section id="exclusions-section" aria-labelledby="exclusions-heading">
-        <h2 id="exclusions-heading">Not included</h2>
-        <ul id="p-exclusions" class="item-list"></ul>
-      </section>
+        <fieldset id="timeline-section">
+          <legend>Timeline</legend>
+          <ul id="p-milestones" class="check-list"></ul>
+        </fieldset>
+
+        <fieldset id="exclusions-section">
+          <legend>Not included</legend>
+          <p class="meta">Tick each one to confirm you understand it isn't part of this project.</p>
+          <ul id="p-exclusions" class="check-list"></ul>
+        </fieldset>
+
+        <section id="payment-section" class="payment" aria-labelledby="payment-heading">
+          <h2 id="payment-heading">Payment terms</h2>
+          <p id="p-payment" class="intro"></p>
+        </section>
+
+        <!-- Name, email and the Accept button -->
+        <div id="accept-box" class="accept-box">
+          <p id="tick-progress" class="progress" aria-live="polite"></p>
+
+          <label for="accept-name">Your full name</label>
+          <input id="accept-name" name="name" type="text" autocomplete="name" maxlength="200" required>
+
+          <label for="accept-email">Your email</label>
+          <input id="accept-email" name="email" type="email" autocomplete="email" maxlength="320" required>
+
+          <p class="meta">By tapping Accept, you agree to every item ticked above.</p>
+          <button type="submit" class="wide">Accept proposal</button>
+          <p id="accept-message" class="message" role="alert"></p>
+        </div>
+      </form>
+
+      <!-- A question instead of accepting -->
+      <details id="question-box" class="question-box">
+        <summary>Ask a question</summary>
+        <form id="question-form">
+          <label for="question-name">Your name</label>
+          <input id="question-name" name="name" type="text" autocomplete="name" maxlength="200" required>
+
+          <label for="question-email">Your email</label>
+          <input id="question-email" name="email" type="email" autocomplete="email" maxlength="320" required>
+
+          <label for="question-message">Your question</label>
+          <textarea id="question-message" name="message" rows="4" maxlength="2000" required></textarea>
+
+          <button type="submit" class="wide secondary">Send question</button>
+        </form>
+        <p id="question-status" class="message" role="status"></p>
+      </details>
 
       <p id="p-tracking" class="meta tracking"></p>
     </article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="client.js?v=6"></script>
+  <script src="client.js?v=7"></script>
 </body>
 </html>

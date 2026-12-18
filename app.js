@@ -66,6 +66,8 @@ let deals = [];      // this freelancer's deals
 let proposals = [];  // this freelancer's proposals (see proposal.js)
 let proposalVersions = [];  // frozen copies made when a proposal is sent
 let proposalOpens = [];     // each time a client opened a link
+let proposalAcceptances = []; // who accepted which version, and when
+let proposalQuestions = [];   // questions clients left on a proposal
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -94,6 +96,8 @@ function start() {
         proposals = [];
         proposalVersions = [];
         proposalOpens = [];
+        proposalAcceptances = [];
+        proposalQuestions = [];
         history.replaceState(null, "", window.location.pathname);
       }
       // Move keyboard focus to the new screen's heading (not on first load)
@@ -178,8 +182,11 @@ async function loadData() {
     db.from("proposals").select("*"),
     db.from("proposal_versions").select("id, deal_id, proposal_id, version, token, total_cad, sent_at"),
     db.from("proposal_opens").select("version_id, opened_at").order("opened_at"),
+    db.from("proposal_acceptances").select("*"),
+    db.from("proposal_questions").select("*").order("asked_at"),
   ]);
-  const [clientsResult, dealsResult, proposalsResult, versionsResult, opensResult] = results;
+  const [clientsResult, dealsResult, proposalsResult, versionsResult, opensResult,
+    acceptancesResult, questionsResult] = results;
 
   const error = results.map((result) => result.error).find(Boolean);
   if (error) {
@@ -192,6 +199,8 @@ async function loadData() {
   proposals = proposalsResult.data;
   proposalVersions = versionsResult.data;
   proposalOpens = opensResult.data;
+  proposalAcceptances = acceptancesResult.data;
+  proposalQuestions = questionsResult.data;
   showMessage(loadMessageEl, "");
   renderAll();
   showView(false);
@@ -532,6 +541,13 @@ function todayISO() {
 function addDays(isoDate, days) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return toISODate(new Date(year, month - 1, day + days));
+}
+
+// A timestamp as "YYYY-MM-DD at HH:MM", in the computer's own time zone
+function toISODateTime(timestamp) {
+  const date = new Date(timestamp);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${toISODate(date)} at ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function toISODate(date) {

@@ -30,6 +30,9 @@ const shareLinkInput = document.getElementById("share-link");
 const shareCopyButton = document.getElementById("share-copy");
 const shareEmailLink = document.getElementById("share-email");
 const shareMessageEl = document.getElementById("share-message");
+const shareAcceptedEl = document.getElementById("share-accepted");
+const questionsBox = document.getElementById("questions-box");
+const questionList = document.getElementById("question-list");
 
 let shownDealId = null;  // the deal whose proposal is on screen
 let rowCount = 0;        // gives every row's inputs a unique id, so labels work
@@ -128,6 +131,29 @@ function renderSharePanel(deal, proposal) {
     const lastOpen = toISODate(new Date(opens[opens.length - 1].opened_at));
     const times = opens.length === 1 ? "1 time" : `${opens.length} times`;
     shareOpenedEl.textContent = `${lastOpen} (opened ${times})`;
+  }
+
+  // Accepted: who, their email, and when
+  const acceptance = proposalAcceptances.find((a) => a.version_id === latest.id);
+  if (acceptance) {
+    shareAcceptedEl.textContent =
+      `${acceptance.accepted_by_name} (${acceptance.accepted_by_email}) on ${toISODateTime(acceptance.accepted_at)}`;
+    proposalStatusEl.textContent = "Accepted";
+  } else {
+    shareAcceptedEl.textContent = "Not yet";
+  }
+
+  // Questions the client left
+  const questions = proposalQuestions.filter((q) => q.version_id === latest.id);
+  questionsBox.hidden = questions.length === 0;
+  questionList.replaceChildren();
+  for (const q of questions) {
+    const item = el("li");
+    item.append(
+      el("p", { className: "deal-meta", textContent: `${q.name} (${q.email}) · ${toISODateTime(q.asked_at)}` }),
+      el("p", { className: "question-text", textContent: q.message })
+    );
+    questionList.append(item);
   }
 
   // The client's link. The token goes after #, so it's never sent to the web server.
