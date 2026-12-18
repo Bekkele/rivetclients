@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -148,6 +148,37 @@
           </div>
         </div>
 
+        <!-- Deals only: the locked scope, once a proposal is accepted (scope.js) -->
+        <section id="scope-section" class="scope" aria-labelledby="scope-title" hidden>
+          <h2 id="scope-title">Scope <span class="badge locked">Locked</span></h2>
+          <div class="card">
+            <p id="scope-summary" class="scope-summary"></p>
+            <p class="hint">This is what the client agreed to. It can't be edited or deleted. Changes will happen through change requests.</p>
+
+            <h3>What's included</h3>
+            <ul id="scope-deliverables" class="plain-list scope-list"></ul>
+            <p class="total">Total <strong id="scope-total"></strong> CAD, before tax</p>
+
+            <h3>Revisions</h3>
+            <p id="scope-revisions"></p>
+
+            <div id="scope-timeline-box">
+              <h3>Timeline</h3>
+              <ul id="scope-milestones" class="plain-list scope-list"></ul>
+            </div>
+
+            <div id="scope-exclusions-box">
+              <h3>Not included</h3>
+              <ul id="scope-exclusions" class="plain-list scope-list"></ul>
+            </div>
+
+            <div id="scope-payment-box">
+              <h3>Payment terms</h3>
+              <p id="scope-payment" class="scope-text"></p>
+            </div>
+          </div>
+        </section>
+
         <!-- Deals only: the proposal (proposal.js runs this part) -->
         <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
           <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
@@ -239,7 +270,8 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=7"></script>
-  <script src="proposal.js?v=7"></script>
+  <script src="app.js?v=8"></script>
+  <script src="proposal.js?v=8"></script>
+  <script src="scope.js?v=8"></script>
 </body>
 </html>

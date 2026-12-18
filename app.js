@@ -68,6 +68,7 @@ let proposalVersions = [];  // frozen copies made when a proposal is sent
 let proposalOpens = [];     // each time a client opened a link
 let proposalAcceptances = []; // who accepted which version, and when
 let proposalQuestions = [];   // questions clients left on a proposal
+let scopeBaselines = [];      // each deal's locked scope (see scope.js)
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -98,6 +99,7 @@ function start() {
         proposalOpens = [];
         proposalAcceptances = [];
         proposalQuestions = [];
+        scopeBaselines = [];
         history.replaceState(null, "", window.location.pathname);
       }
       // Move keyboard focus to the new screen's heading (not on first load)
@@ -180,13 +182,14 @@ async function loadData() {
     db.from("clients").select("*").order("name"),
     db.from("deals").select("*").order("created_at"),
     db.from("proposals").select("*"),
-    db.from("proposal_versions").select("id, deal_id, proposal_id, version, token, total_cad, sent_at"),
+    db.from("proposal_versions").select("id, deal_id, proposal_id, version, token, total_cad, sent_at, content"),
     db.from("proposal_opens").select("version_id, opened_at").order("opened_at"),
     db.from("proposal_acceptances").select("*"),
     db.from("proposal_questions").select("*").order("asked_at"),
+    db.from("scope_baselines").select("*"),
   ]);
   const [clientsResult, dealsResult, proposalsResult, versionsResult, opensResult,
-    acceptancesResult, questionsResult] = results;
+    acceptancesResult, questionsResult, baselinesResult] = results;
 
   const error = results.map((result) => result.error).find(Boolean);
   if (error) {
@@ -201,6 +204,7 @@ async function loadData() {
   proposalOpens = opensResult.data;
   proposalAcceptances = acceptancesResult.data;
   proposalQuestions = questionsResult.data;
+  scopeBaselines = baselinesResult.data;
   showMessage(loadMessageEl, "");
   renderAll();
   showView(false);
@@ -451,6 +455,7 @@ function showView(moveFocus) {
     // In proposal.js. Only redraws the editor when you open a deal,
     // so saving a stage or follow-up doesn't wipe unsaved proposal edits.
     if (kind === "deal") showProposal(row, moveFocus);
+    showScope(kind === "deal" ? row : null); // in scope.js
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";

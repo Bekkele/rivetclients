@@ -307,6 +307,39 @@ h2 {
 }
 
 /* ---------- Proposal editor (deal page) ---------- */
+/* Locked scope baseline */
+.scope {
+  margin-top: calc(var(--space) * 2);
+}
+.badge.locked {
+  color: #14532d;                 /* dark green on light green, 8:1 */
+  background: #dcfce7;
+  border-color: #86efac;
+}
+.scope-summary {
+  margin: 0;
+  font-weight: 600;
+}
+.scope h3 {
+  margin: calc(var(--space) * 1.5) 0 0.5rem;
+  font-size: 1rem;
+}
+.scope-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.scope-list .item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.scope-list .deal-meta {
+  display: block;
+}
+.scope-text {
+  white-space: pre-line;
+}
+
 .proposal {
   max-width: 52rem;
   margin-top: calc(var(--space) * 2.5);
