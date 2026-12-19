@@ -10,6 +10,9 @@ const statusEl = document.getElementById("status");
 const signoffEl = document.getElementById("signoff");
 const decideForm = document.getElementById("decide-form");
 const decideError = document.getElementById("decide-error");
+const decideButton = document.getElementById("decide-button");
+const decideExplain = document.getElementById("decide-explain");
+const changesPart = document.getElementById("changes-part");
 const decidedBanner = document.getElementById("decided-banner");
 const decidedNote = document.getElementById("decided-note");
 const nameInput = document.getElementById("decide-name");
@@ -18,6 +21,7 @@ const messageInput = document.getElementById("decide-message");
 
 const token = window.location.hash.slice(1);
 let db = null;
+let current = null; // the loaded sign-off, used for the wording
 
 if (!token) {
   statusEl.textContent = "This link is missing its code. Ask the person who sent it for a new link.";
@@ -28,6 +32,9 @@ if (!token) {
 
 window.addEventListener("hashchange", () => window.location.reload());
 decideForm.addEventListener("submit", handleDecide);
+decideForm.addEventListener("change", (event) => {
+  if (event.target.name === "decision") updateChoice();
+});
 
 async function loadSignoff() {
   // The only way in: a Postgres function that returns the one sign-off
@@ -48,32 +55,91 @@ async function loadSignoff() {
 }
 
 function showSignoff(s) {
-  const title = s.kind === "final"
-    ? "Final delivery sign-off"
-    : `Milestone sign-off: ${s.milestone_name}`;
-  document.title = `${title}: ${s.deal_title}`;
+  current = s;
+  const isFinal = s.kind === "final";
+  // Milestone name first, so it never reads as if it's already approved
+  const title = isFinal ? "Final delivery: sign-off" : `${s.milestone_name}: milestone sign-off`;
+  document.title = `${title} · ${s.deal_title}`;
+  setText("s-from", `${s.from_email} needs your sign-off`);
   setText("s-title", title);
-  const due = s.kind === "milestone" && s.milestone_date ? ` · Due ${s.milestone_date}` : "";
-  setText("s-meta", `${s.deal_title} · For ${s.client_name} from ${s.from_email}${due} · Sent ${isoDate(s.created_at)}`);
+  const meta = [s.deal_title];
+  if (!isFinal && s.milestone_date) meta.push(`Due ${s.milestone_date}`);
+  meta.push(`Sent ${isoDate(s.created_at)}`);
+  setText("s-meta", meta.join(" · "));
 
   // The database only stores http(s) links, so this can't run code
   document.getElementById("s-work").href = s.work_url;
-  setText("s-work-url", s.work_url);
+  setText("s-work-host", hostOf(s.work_url));
   setText("s-note", s.note || "");
+
+  setText("approve-hint", isFinal
+    ? "Everything is delivered and the project is complete"
+    : "This milestone is done and work can move on");
 
   statusEl.hidden = true;
   signoffEl.hidden = false;
 
   if (s.status !== "pending") {
     showDecided(s.status, s.decided_by_name, s.decided_at, s.response_note, false);
+  } else {
+    updateChoice();
+  }
+}
+
+// Just the site name (like figma.com), so long links don't fill the screen
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function chosen() {
+  const picked = decideForm.querySelector('input[name="decision"]:checked');
+  return picked ? picked.value : null;
+}
+
+// The form fits the choice: a note box only for changes, and a matching button
+function updateChoice() {
+  const decision = chosen();
+  const from = current ? current.from_email : "The sender";
+  const isFinal = current && current.kind === "final";
+  changesPart.hidden = decision !== "changes_requested";
+  decideError.textContent = "";
+
+  if (decision === "approved") {
+    decideButton.textContent = isFinal ? "Approve the final delivery" : "Approve";
+    decideExplain.textContent = (isFinal
+      ? "Approving completes the project."
+      : "Approving confirms this milestone is done.") +
+      " Your answer is saved with the date and time, and it can't be changed.";
+  } else if (decision === "changes_requested") {
+    decideButton.textContent = "Send change request";
+    decideExplain.textContent =
+      `${from} will make the changes and send you a new sign-off. ` +
+      "Your answer is saved with the date and time, and it can't be changed.";
+  } else {
+    decideButton.textContent = "Send my answer";
+    decideExplain.textContent = "Your answer is saved with the date and time, and it can't be changed.";
   }
 }
 
 async function handleDecide(event) {
   event.preventDefault();
   decideError.textContent = "";
-  const decision = event.submitter ? event.submitter.value : "approved";
+  const decision = chosen();
 
+  if (!decision) {
+    decideError.textContent = "Choose Approve or Ask for changes.";
+    decideForm.querySelector('input[name="decision"]').focus();
+    return;
+  }
+  if (decision === "changes_requested" && !messageInput.value.trim()) {
+    decideError.textContent = "Say what you'd like changed, so it can be fixed.";
+    messageInput.focus();
+    return;
+  }
   if (!nameInput.value.trim()) {
     decideError.textContent = "Type your full name.";
     nameInput.focus();
@@ -84,11 +150,9 @@ async function handleDecide(event) {
     emailInput.focus();
     return;
   }
-  if (decision === "changes_requested" && !messageInput.value.trim()) {
-    decideError.textContent = "Say what you'd like changed, so it can be fixed.";
-    messageInput.focus();
-    return;
-  }
+
+  // Only send a note with a change request
+  const message = decision === "changes_requested" ? messageInput.value.trim() : "";
 
   setBusy(true);
   const { data, error } = await db.rpc("decide_signoff", {
@@ -96,7 +160,7 @@ async function handleDecide(event) {
     p_decision: decision,
     p_name: nameInput.value.trim(),
     p_email: emailInput.value.trim(),
-    p_message: messageInput.value.trim(),
+    p_message: message,
   });
   setBusy(false);
 
@@ -106,28 +170,52 @@ async function handleDecide(event) {
       : "Couldn't record your answer: " + error.message;
     return;
   }
-  showDecided(decision, nameInput.value.trim(), data, messageInput.value.trim(), true);
+  showDecided(decision, nameInput.value.trim(), data, message, true);
 }
 
-// Hides the form and shows who answered, when, and any requested changes
+// Hides the form and shows who answered, when, any requested changes, and what's next
 function showDecided(decision, name, at, note, justNow) {
   decideForm.hidden = true;
   const approved = decision === "approved";
-  decidedBanner.textContent = justNow
-    ? (approved
-        ? `Thank you, ${name}. You approved this on ${isoDateTime(at)}. You can close this page.`
-        : `Thank you, ${name}. Your requested changes were sent on ${isoDateTime(at)}. You can close this page.`)
-    : `${approved ? "Approved" : "Changes requested"} by ${name} on ${isoDateTime(at)}.`;
-  decidedBanner.classList.toggle("declined", !approved);
-  decidedBanner.hidden = false;
+  const isFinal = current && current.kind === "final";
+  const from = current ? current.from_email : "The sender";
+  setText("s-from", `Sign-off requested by ${from}`);
+
+  setText("decided-title", justNow
+    ? `Thank you, ${name}`
+    : (approved ? "Approved" : "Changes requested"));
+  setParts("decided-text", justNow
+    ? [approved ? "You approved this on " : "You asked for changes on ", [isoDateTime(at)], "."]
+    : [`${name} ${approved ? "approved this" : "asked for changes"} on `, [isoDateTime(at)], "."]);
 
   decidedNote.hidden = !note;
-  decidedNote.textContent = note ? `Changes requested: ${note}` : "";
+  decidedNote.textContent = note || "";
+
+  setText("decided-next", approved
+    ? (isFinal
+        ? "The project is complete. Keep this link as a record of your approval."
+        : `${from} can see your approval and will carry on with the next step.`)
+    : `${from} can see your request and will send a new sign-off once the changes are done.`);
+
+  decidedBanner.classList.toggle("changes", !approved);
+  decidedBanner.hidden = false;
   if (justNow) decidedBanner.focus();
 }
 
 function setBusy(isBusy) {
   decideForm.querySelectorAll("button").forEach((b) => { b.disabled = isBusy; });
+}
+
+// Text made of parts: a plain string, or [string] for a part that must not
+// wrap onto two lines (like a date). Still textContent only, never HTML.
+function setParts(id, parts) {
+  document.getElementById(id).replaceChildren(...parts.map((part) => {
+    if (!Array.isArray(part)) return part;
+    const span = document.createElement("span");
+    span.className = "nowrap";
+    span.textContent = part[0];
+    return span;
+  }));
 }
 
 // textContent (never innerHTML) so nothing in the sign-off can run as code

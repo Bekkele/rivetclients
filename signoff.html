@@ -8,9 +8,13 @@
   <!-- Don't tell other sites which page a visitor came from -->
   <meta name="referrer" content="no-referrer">
   <title>Sign-off</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="client-ui.css?v=4">
 </head>
-<body class="client">
+<body class="client rv">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <main id="main" tabindex="-1">
@@ -18,41 +22,65 @@
 
     <!-- signoff.js fills this in once the sign-off loads -->
     <article id="signoff" hidden>
-      <header class="proposal-header">
+      <header class="rv-head">
+        <p id="s-from" class="kicker"></p>
         <h1 id="s-title"></h1>
         <p id="s-meta" class="meta"></p>
       </header>
 
-      <section aria-labelledby="work-heading">
-        <h2 id="work-heading">Review the work</h2>
-        <p><a id="s-work" class="button wide" target="_blank" rel="noopener noreferrer">Open the work</a></p>
-        <p id="s-work-url" class="meta work-url"></p>
-        <p id="s-note" class="intro"></p>
-      </section>
+      <!-- The work to review: one big link -->
+      <a id="s-work" class="rv-worklink" target="_blank" rel="noopener noreferrer">
+        <span class="rv-worklink-text">
+          <strong>Open the work</strong>
+          <span id="s-work-host" class="meta"></span>
+        </span>
+        <span aria-hidden="true" class="rv-worklink-arrow">↗</span>
+        <span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+      <p id="s-note" class="intro"></p>
 
       <!-- Shown once it's been answered -->
-      <p id="decided-banner" class="banner" tabindex="-1" hidden></p>
-      <p id="decided-note" class="intro" hidden></p>
+      <section id="decided-banner" class="rv-done" tabindex="-1" aria-labelledby="decided-title" hidden>
+        <h2 id="decided-title"></h2>
+        <p id="decided-text"></p>
+        <p id="decided-note" class="rv-quote" hidden></p>
+        <p id="decided-next"></p>
+      </section>
 
-      <form id="decide-form" class="accept-box" novalidate>
+      <form id="decide-form" class="rv-accept" novalidate>
+        <fieldset class="rv-choices">
+          <legend><h2>Your answer</h2></legend>
+          <label class="rv-choice">
+            <input type="radio" name="decision" value="approved">
+            <span><strong>Approve</strong><span id="approve-hint" class="meta"></span></span>
+          </label>
+          <label class="rv-choice">
+            <input type="radio" name="decision" value="changes_requested">
+            <span><strong>Ask for changes</strong><span class="meta">Say what needs fixing before you approve</span></span>
+          </label>
+        </fieldset>
+
+        <div id="changes-part" hidden>
+          <label for="decide-message">What would you like changed?</label>
+          <textarea id="decide-message" name="message" rows="4" maxlength="2000"></textarea>
+        </div>
+
         <label for="decide-name">Your full name</label>
         <input id="decide-name" name="name" type="text" autocomplete="name" maxlength="200" required>
 
         <label for="decide-email">Your email</label>
         <input id="decide-email" name="email" type="email" autocomplete="email" maxlength="320" required>
 
-        <label for="decide-message">What you'd like changed <span class="optional">(needed if you ask for changes)</span></label>
-        <textarea id="decide-message" name="message" rows="4" maxlength="2000"></textarea>
-
-        <p class="meta">Your answer is recorded and can't be changed.</p>
-        <button type="submit" value="approved" class="wide">Approve</button>
-        <button type="submit" value="changes_requested" class="wide secondary">Ask for changes</button>
+        <p id="decide-explain" class="meta accept-note"></p>
+        <button type="submit" id="decide-button" class="wide rv-primary">Send my answer</button>
         <p id="decide-error" class="message" role="alert"></p>
       </form>
+
+      <footer class="rv-foot">Sent with <strong>Rivet Clients</strong></footer>
     </article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="signoff.js?v=11"></script>
+  <script src="signoff.js?v=12"></script>
 </body>
 </html>

@@ -295,3 +295,95 @@
     padding-inline: max(1.5rem, calc((100% - 40rem) / 2 + 1.5rem));
   }
 }
+
+/* ---------- Sign-off page ---------- */
+/* The work to review: one big tappable link card */
+.rv-worklink {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  color: var(--ink);
+  text-decoration: none;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+}
+.rv-worklink:hover {
+  background: #eef2ff;
+}
+.rv-worklink-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.rv-worklink strong {
+  font-size: 1.125rem;
+  color: var(--accent);
+}
+.rv-worklink .meta {
+  overflow-wrap: anywhere;
+}
+.rv-worklink-arrow {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+/* Approve or Ask for changes: two big choices, picked first */
+.rv .rv-choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rv .rv-choices legend {
+  padding: 0;
+  margin: 0;
+}
+.rv .rv-choice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+  padding: 0.85rem 0.9rem;
+  font-weight: 400;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.rv .rv-choice:has(input:checked) {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.rv .rv-choice input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  min-height: 0;
+  margin: 0.1rem 0 0;
+  accent-color: var(--green);
+}
+.rv .rv-choice > span {
+  display: flex;
+  flex-direction: column;
+}
+.rv .rv-choice .meta {
+  margin-top: 0.15rem;
+}
+.rv #changes-part {
+  margin-top: 1rem;
+}
+
+/* An answer that asked for changes: calm, not an error */
+.rv-done.changes {
+  background: #fff6d6;
+}
+.rv-done.changes h2 {
+  color: #5c4300;
+}
+.rv-quote {
+  padding-left: 0.75rem;
+  white-space: pre-line;
+  border-left: 3px solid currentColor;
+}
