@@ -517,6 +517,7 @@ function showView(moveFocus) {
     showPlan(kind === "deal" ? row : null); // in plan.js: the timeline
     showActivity(kind === "deal" ? row : null); // in activity.js
     showDealShell(kind === "deal" ? row : null); // in deal.js: header, tabs, summary
+    showEditForms(kind, row); // in edit.js: the "Edit details" box
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";

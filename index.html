@@ -458,6 +458,46 @@
             <dl id="side-facts" class="side-facts" hidden></dl>
             <dl id="detail-list" class="details side-details"></dl>
 
+            <!-- Change the deal's or client's own details (edit.js) -->
+            <details id="edit-box" class="side-box">
+              <summary>Edit details</summary>
+
+              <form id="deal-edit-form" class="card" novalidate>
+                <label for="edit-deal-title">Title</label>
+                <input id="edit-deal-title" name="title" type="text" maxlength="200" required>
+
+                <label for="edit-deal-client">Client</label>
+                <select id="edit-deal-client" name="client" required aria-describedby="edit-deal-client-hint"></select>
+                <p id="edit-deal-client-hint" class="hint" hidden>The client can't change once a proposal has been sent.</p>
+
+                <label for="edit-deal-value">Value (CAD)</label>
+                <input id="edit-deal-value" name="value" type="number" min="0" step="0.01" inputmode="decimal" required>
+
+                <div class="actions">
+                  <button type="submit">Save details</button>
+                </div>
+              </form>
+
+              <form id="client-edit-form" class="card" novalidate>
+                <label for="edit-client-name">Name</label>
+                <input id="edit-client-name" name="name" type="text" maxlength="200" autocomplete="off" required>
+
+                <label for="edit-client-company">Company <span class="optional">(optional)</span></label>
+                <input id="edit-client-company" name="company" type="text" maxlength="200" autocomplete="off">
+
+                <label for="edit-client-email">Email <span class="optional">(optional)</span></label>
+                <input id="edit-client-email" name="email" type="email" maxlength="320" autocomplete="off">
+
+                <label for="edit-client-notes">Notes <span class="optional">(optional)</span></label>
+                <textarea id="edit-client-notes" name="notes" rows="3"></textarea>
+
+                <div class="actions">
+                  <button type="submit">Save details</button>
+                </div>
+              </form>
+            </details>
+            <p id="edit-message" class="message" role="status"></p>
+
             <details id="follow-up-box" class="side-box">
               <summary>Follow up <span id="follow-up-summary" class="side-summary"></span></summary>
             <form id="follow-up-form" class="card">
@@ -498,7 +538,7 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
   <script src="proposal.js?v=14"></script>
   <script src="scope.js?v=13"></script>
   <script src="revisions.js?v=12"></script>
@@ -507,6 +547,7 @@
   <script src="history.js?v=12"></script>
   <script src="activity.js?v=13"></script>
   <script src="today.js?v=2"></script>
+  <script src="edit.js?v=1"></script>
   <script src="deal.js?v=4"></script>
   <script src="plan.js?v=1"></script>
 </body>
