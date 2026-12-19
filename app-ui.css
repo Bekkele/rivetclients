@@ -1,0 +1,269 @@
+/* Rivet Clients: new look for the freelancer side (redesign, deal page first).
+   Loaded after styles.css by index.html only. */
+
+.freelancer {
+  --green: #2e7d45;        /* 5.1:1 on white */
+  --green-dark: #1f5e33;
+  --green-soft: #eaf6e2;
+  --mint: #f3f8ec;
+  --navy: #18223a;
+  --ink: #1b1b1f;
+  --muted: #4f5a4a;        /* 7:1 on white */
+  --line: #dde3d6;
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --border: var(--line);
+  --accent: #3355e0;       /* blue, 5.6:1 on white */
+  --focus: #3355e0;
+  --radius: 0.625rem;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+}
+.freelancer h1,
+.freelancer h2 {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* ---------- App header ---------- */
+.freelancer .app-header {
+  border-bottom-color: var(--line);
+}
+.freelancer .logo a {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.freelancer .logo a span {
+  font-weight: 500;
+  color: var(--green);
+}
+
+/* ---------- Deal page: header ---------- */
+.crumb {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+.deal-head h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+.deal-sub {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+.deal-sub a {
+  color: inherit;
+}
+
+/* One pill per stage. Colours always paired with the stage's name. */
+.stage-pill {
+  display: inline-block;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: #eceee9;
+  border-radius: 999px;
+}
+.stage-pill.stage-proposal_sent { background: #fff0c2; color: #5c4300; }
+.stage-pill.stage-accepted,
+.stage-pill.stage-in_progress  { background: #dfe6ff; color: #1e37a8; }
+.stage-pill.stage-delivered,
+.stage-pill.stage-closed_won   { background: #d6f0c8; color: var(--green-dark); }
+
+/* "What's happening now": one sentence and its action */
+.deal-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--mint);
+  border-radius: var(--radius);
+}
+.deal-next.waiting { background: #fff6d6; }
+.deal-next.you     { background: #eef2ff; }
+.deal-next.done    { background: var(--green-soft); }
+.deal-next-text {
+  flex: 1 1 22rem;
+  margin: 0;
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.deal-next .actions {
+  margin: 0;
+}
+.deal-next .message {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---------- Deal page: tabs and summary side by side ---------- */
+.deal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 2rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+/* A client's page has no tabs: just the summary */
+#detail-view:has(#deal-tabs[hidden]) .deal-layout {
+  grid-template-columns: minmax(0, 28rem);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.freelancer .tabs [role="tab"] {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.1rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.freelancer .tabs [role="tab"][aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--green);
+}
+.freelancer .tabs [role="tab"]:hover {
+  color: var(--ink);
+}
+.tabs .count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.4em;
+  font-size: 0.75rem;
+  text-align: center;
+  background: #eceee9;
+  border-radius: 999px;
+}
+.tabs .count:empty {
+  display: none;
+}
+.tab-panel {
+  padding-top: 0.5rem;
+}
+.tab-panel:focus-visible {
+  outline-offset: 4px;
+}
+.tab-panel > section {
+  margin-top: 1.5rem;
+}
+
+/* ---------- Summary panel ---------- */
+.deal-side {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--mint);
+  border-radius: var(--radius);
+}
+.side-facts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+.side-facts dt,
+.side-details dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.side-facts dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+}
+.side-value {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.side-note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.side-meter {
+  display: block;
+  height: 0.45rem;
+  background: #d9dfd2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.side-meter span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+.freelancer .side-details {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.15rem;
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.side-details dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* Follow-up and stage: closed until you need them */
+.side-box {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.side-box summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.side-summary {
+  font-weight: 400;
+  color: var(--muted);
+}
+.side-box .card {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+}
+.side-box .actions {
+  margin-top: 0.75rem;
+}
+.side-export {
+  justify-content: center;
+}
+
+/* Narrower windows: summary goes under the header, above the tabs */
+@media (max-width: 60rem) {
+  .deal-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deal-side {
+    position: static;
+    order: -1;
+  }
+}

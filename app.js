@@ -450,17 +450,19 @@ function showView(moveFocus) {
 
     if (kind === "deal") {
       detailHeading.textContent = row.title;
-      addDetail("Client", clientName(row.client_id));
-      addDetail("Value", money.format(row.value_cad));
-      addDetail("Stage", stageLabel(row.stage));
+      // Total, stage and the client link are in the header and summary (deal.js)
+      const client = clients.find((c) => c.id === row.client_id);
+      addDetail("Client", client ? client.name : "—");
+      addDetail("Email", client && client.email ? client.email : "—");
       stageSelect.value = row.stage;
+      document.getElementById("stage-summary").textContent = stageLabel(row.stage);
     } else {
       detailHeading.textContent = row.name;
       addDetail("Company", row.company || "—");
       addDetail("Email", row.email || "—");
       addDetail("Notes", row.notes || "—");
     }
-    addDetail("Follow up on", row.follow_up_on || "Not set");
+    document.getElementById("follow-up-summary").textContent = row.follow_up_on || "Not set";
 
     stageBox.hidden = kind !== "deal";
     proposalSection.hidden = kind !== "deal";
@@ -472,6 +474,7 @@ function showView(moveFocus) {
     showChangeRequests(kind === "deal" ? row : null, moveFocus); // in changes.js
     showSignoffs(kind === "deal" ? row : null); // in signoffs.js
     showActivity(kind === "deal" ? row : null); // in activity.js
+    showDealShell(kind === "deal" ? row : null); // in deal.js: header, tabs, summary
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";

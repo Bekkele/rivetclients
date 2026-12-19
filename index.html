@@ -4,13 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="app-ui.css?v=1">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="app-header">
-    <p class="logo">Rivet Clients</p>
+    <p class="logo"><a href="#">rivet <span>clients</span></a></p>
     <!-- Shown only when signed in -->
     <div id="user-bar" class="user-bar" hidden>
       <span id="user-email"></span>
@@ -112,42 +116,30 @@
 
       <!-- Detail page for one deal (#deal/<id>) or one client (#client/<id>) -->
       <div id="detail-view" hidden>
-        <p><a href="#">← Home</a></p>
-        <h1 id="detail-heading" tabindex="-1"></h1>
-        <!-- app.js fills in the details -->
-        <dl id="detail-list" class="details"></dl>
+        <p class="crumb"><a href="#">← Home</a></p>
 
-        <div class="detail-forms">
-          <!-- Deals only -->
-          <div id="stage-box">
-            <form id="stage-form" class="card">
-              <label for="deal-stage">Stage</label>
-              <select id="deal-stage" name="stage"></select>
-              <div class="actions">
-                <button type="submit">Save stage</button>
-              </div>
-            </form>
-            <p id="stage-message" class="message" role="status"></p>
+        <!-- Title, client, stage and total, then what's happening now (deal.js) -->
+        <header class="deal-head">
+          <h1 id="detail-heading" tabindex="-1"></h1>
+          <p id="deal-sub" class="deal-sub" hidden></p>
+          <div id="deal-next" class="deal-next" hidden>
+            <p id="deal-next-text" class="deal-next-text"></p>
+            <div id="deal-next-actions" class="actions"></div>
+            <p id="deal-next-message" class="message" role="status"></p>
           </div>
+        </header>
 
-          <!-- Deals and clients -->
-          <div>
-            <form id="follow-up-form" class="card">
-              <label for="follow-up-on">Follow up on</label>
-              <input id="follow-up-on" name="follow_up_on" type="date" required>
+        <div class="deal-layout">
+          <div class="deal-main">
+            <!-- Deals only: one tab per part of the deal (deal.js) -->
+            <div id="deal-tabs" class="tabs" role="tablist" aria-label="Parts of this deal" hidden>
+              <button type="button" role="tab" id="tab-plan" aria-controls="panel-plan" data-tab="plan">Plan</button>
+              <button type="button" role="tab" id="tab-proposal" aria-controls="panel-proposal" data-tab="proposal">Proposal</button>
+              <button type="button" role="tab" id="tab-changes" aria-controls="panel-changes" data-tab="changes">Changes <span id="tab-changes-count" class="count"></span></button>
+              <button type="button" role="tab" id="tab-activity" aria-controls="panel-activity" data-tab="activity">Activity</button>
+            </div>
 
-              <label for="follow-up-note">Note <span class="optional">(optional)</span></label>
-              <input id="follow-up-note" name="follow_up_note" type="text" maxlength="200">
-
-              <div class="actions">
-                <button type="submit">Save follow-up</button>
-                <button id="follow-up-clear" type="button" class="secondary">Clear</button>
-              </div>
-            </form>
-            <p id="follow-up-form-message" class="message" role="status"></p>
-          </div>
-        </div>
-
+            <div id="panel-plan" class="tab-panel" role="tabpanel" aria-labelledby="tab-plan" tabindex="0">
         <!-- Deals only: the locked scope, once a proposal is accepted (scope.js) -->
         <section id="scope-section" class="scope" aria-labelledby="scope-title" hidden>
           <h2 id="scope-title">Scope <span class="badge locked">Locked</span></h2>
@@ -178,57 +170,6 @@
               <h3>Payment terms</h3>
               <p id="scope-payment" class="scope-text"></p>
             </div>
-          </div>
-        </section>
-
-        <!-- Deals only: change requests against the locked scope (changes.js) -->
-        <section id="changes-section" class="scope" aria-labelledby="changes-title" hidden>
-          <h2 id="changes-title">Change requests</h2>
-          <div class="card">
-            <p id="changes-empty" class="hint">No change requests yet.</p>
-            <ul id="change-list" class="plain-list change-list"></ul>
-
-            <button id="change-new" type="button" class="secondary">New change request</button>
-
-            <form id="change-form" class="change-form" hidden>
-              <h3 id="change-form-title" tabindex="-1">New change request</h3>
-
-              <label for="change-description">What the client asked for</label>
-              <textarea id="change-description" name="description" rows="3" maxlength="2000" required></textarea>
-
-              <fieldset>
-                <legend>Is it in the agreed scope?</legend>
-                <label class="choice">
-                  <input type="radio" name="in_scope" value="no" checked>
-                  Out of scope: the client approves the extra cost and time
-                </label>
-                <label class="choice">
-                  <input type="radio" name="in_scope" value="yes">
-                  In scope: no extra cost, no approval needed
-                </label>
-              </fieldset>
-
-              <div id="change-extras" class="detail-forms">
-                <div>
-                  <label for="change-cost">Extra cost (CAD)</label>
-                  <input id="change-cost" name="extra_cost_cad" type="number" min="0" max="1000000" step="0.01" value="0" required>
-                </div>
-                <div>
-                  <label for="change-days">Extra days</label>
-                  <input id="change-days" name="extra_days" type="number" min="0" max="365" step="1" value="0" required>
-                </div>
-                <div>
-                  <label for="change-rounds">Extra revision rounds</label>
-                  <input id="change-rounds" name="extra_revision_rounds" type="number" min="0" max="20" step="1" value="0" required>
-                </div>
-              </div>
-
-              <div class="actions">
-                <button type="submit">Save change request</button>
-                <button id="change-cancel" type="button" class="secondary">Cancel</button>
-              </div>
-            </form>
-            <p id="change-message" class="message" role="status"></p>
           </div>
         </section>
 
@@ -294,6 +235,9 @@
           </div>
         </section>
 
+            </div>
+
+            <div id="panel-proposal" class="tab-panel" role="tabpanel" aria-labelledby="tab-proposal" tabindex="0" hidden>
         <!-- Deals only: the proposal (proposal.js runs this part) -->
         <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
           <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
@@ -397,30 +341,127 @@
           <p id="proposal-message" class="message" role="status"></p>
         </section>
 
+            </div>
+
+            <div id="panel-changes" class="tab-panel" role="tabpanel" aria-labelledby="tab-changes" tabindex="0" hidden>
+        <!-- Deals only: change requests against the locked scope (changes.js) -->
+        <section id="changes-section" class="scope" aria-labelledby="changes-title" hidden>
+          <h2 id="changes-title">Change requests</h2>
+          <div class="card">
+            <p id="changes-empty" class="hint">No change requests yet.</p>
+            <ul id="change-list" class="plain-list change-list"></ul>
+
+            <button id="change-new" type="button" class="secondary">New change request</button>
+
+            <form id="change-form" class="change-form" hidden>
+              <h3 id="change-form-title" tabindex="-1">New change request</h3>
+
+              <label for="change-description">What the client asked for</label>
+              <textarea id="change-description" name="description" rows="3" maxlength="2000" required></textarea>
+
+              <fieldset>
+                <legend>Is it in the agreed scope?</legend>
+                <label class="choice">
+                  <input type="radio" name="in_scope" value="no" checked>
+                  Out of scope: the client approves the extra cost and time
+                </label>
+                <label class="choice">
+                  <input type="radio" name="in_scope" value="yes">
+                  In scope: no extra cost, no approval needed
+                </label>
+              </fieldset>
+
+              <div id="change-extras" class="detail-forms">
+                <div>
+                  <label for="change-cost">Extra cost (CAD)</label>
+                  <input id="change-cost" name="extra_cost_cad" type="number" min="0" max="1000000" step="0.01" value="0" required>
+                </div>
+                <div>
+                  <label for="change-days">Extra days</label>
+                  <input id="change-days" name="extra_days" type="number" min="0" max="365" step="1" value="0" required>
+                </div>
+                <div>
+                  <label for="change-rounds">Extra revision rounds</label>
+                  <input id="change-rounds" name="extra_revision_rounds" type="number" min="0" max="20" step="1" value="0" required>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit">Save change request</button>
+                <button id="change-cancel" type="button" class="secondary">Cancel</button>
+              </div>
+            </form>
+            <p id="change-message" class="message" role="status"></p>
+          </div>
+        </section>
+
+            </div>
+
+            <div id="panel-activity" class="tab-panel" role="tabpanel" aria-labelledby="tab-activity" tabindex="0" hidden>
         <!-- Deals only: everything that happened, oldest first (activity.js) -->
         <section id="activity-section" class="scope" aria-labelledby="activity-title" hidden>
           <h2 id="activity-title">Activity</h2>
           <div class="card">
-            <a id="activity-export" class="button secondary" target="_blank" rel="noopener" hidden>
-              Export agreement record <span class="visually-hidden">(opens in a new tab)</span>
-            </a>
             <p id="activity-empty" class="hint">Nothing has happened on this deal yet.</p>
             <ol id="activity-list" class="plain-list history-list"></ol>
           </div>
         </section>
+            </div>
+          </div>
+
+          <!-- Totals, client, follow-up and stage, always in view (deal.js) -->
+          <aside class="deal-side" aria-label="Summary">
+            <dl id="side-facts" class="side-facts" hidden></dl>
+            <dl id="detail-list" class="details side-details"></dl>
+
+            <details id="follow-up-box" class="side-box">
+              <summary>Follow up <span id="follow-up-summary" class="side-summary"></span></summary>
+            <form id="follow-up-form" class="card">
+              <label for="follow-up-on">Follow up on</label>
+              <input id="follow-up-on" name="follow_up_on" type="date" required>
+
+              <label for="follow-up-note">Note <span class="optional">(optional)</span></label>
+              <input id="follow-up-note" name="follow_up_note" type="text" maxlength="200">
+
+              <div class="actions">
+                <button type="submit">Save follow-up</button>
+                <button id="follow-up-clear" type="button" class="secondary">Clear</button>
+              </div>
+            </form>
+            <p id="follow-up-form-message" class="message" role="status"></p>
+            </details>
+
+            <details id="stage-box" class="side-box">
+              <summary>Stage <span id="stage-summary" class="side-summary"></span></summary>
+            <form id="stage-form" class="card">
+              <label for="deal-stage">Stage</label>
+              <select id="deal-stage" name="stage"></select>
+              <div class="actions">
+                <button type="submit">Save stage</button>
+              </div>
+            </form>
+            <p id="stage-message" class="message" role="status"></p>
+            </details>
+
+            <a id="activity-export" class="button secondary side-export" target="_blank" rel="noopener" hidden>
+              Export agreement record <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </aside>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
   <script src="proposal.js?v=13"></script>
   <script src="scope.js?v=12"></script>
   <script src="revisions.js?v=12"></script>
-  <script src="changes.js?v=12"></script>
+  <script src="changes.js?v=13"></script>
   <script src="signoffs.js?v=12"></script>
   <script src="history.js?v=12"></script>
-  <script src="activity.js?v=12"></script>
+  <script src="activity.js?v=13"></script>
+  <script src="deal.js?v=1"></script>
 </body>
 </html>

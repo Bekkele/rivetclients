@@ -106,6 +106,7 @@ function changeLinkBox(deal, cr) {
 
 // prefill: optional { description, rounds } (from the revisions warning)
 function openChangeForm(prefill = {}) {
+  showTab("changes", false); // in deal.js: the form lives in the Changes tab
   changeForm.reset();
   changeDescription.value = prefill.description || "";
   changeRounds.value = prefill.rounds || 0;

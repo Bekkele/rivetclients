@@ -9,7 +9,10 @@ const exportLink = document.getElementById("activity-export");
 // deal is null on a client's page
 function showActivity(deal) {
   activitySection.hidden = !deal;
-  if (!deal) return;
+  if (!deal) {
+    exportLink.hidden = true; // the export link sits in the summary panel, outside this section
+    return;
+  }
 
   const events = dealHistory({
     versions: proposalVersions,
