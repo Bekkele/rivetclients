@@ -1,0 +1,297 @@
+/* Rivet Clients: new client-page look (proposal page first).
+   Loaded after styles.css, and only by pages with <body class="client rv">,
+   so the change request and sign-off pages keep the old look until they're redone. */
+
+.rv {
+  --green: #2e7d45;        /* 5.1:1 on white */
+  --green-dark: #1f5e33;
+  --green-soft: #eaf6e2;
+  --mint: #f3f8ec;
+  --navy: #18223a;
+  --ink: #1b1b1f;
+  --muted: #4f5a4a;        /* 7:1 on white */
+  --line: #dde3d6;
+  --highlight: #ffe9a8;
+  --accent: #3355e0;       /* blue, 5.6:1 on white */
+  --focus: #3355e0;
+  --radius: 0.75rem;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+.rv h1,
+.rv h2,
+.rv .rv-price {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-weight: 600;
+}
+.rv .meta {
+  color: var(--muted);
+}
+
+/* ---------- Pinned bar: price, progress and Accept, always visible ---------- */
+.pin-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  color: #fff;
+  background: var(--navy);
+}
+.pin-bar .pin-text {
+  min-width: 0;
+  margin: 0;
+}
+.pin-from {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: #d5dbe8;          /* 11:1 on navy */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pin-summary {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.rv .pin-btn {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  color: #fff;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+.rv .pin-btn.ready {
+  background: var(--green);
+  border-color: var(--green);
+}
+.rv .pin-btn:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- Header ---------- */
+.rv main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 1rem;
+}
+.rv-head .kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.rv h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.rv-price {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--green);
+}
+.rv-price .meta {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+.rv-head .meta {
+  margin-top: 0.25rem;
+}
+.rv .intro {
+  margin: 1.25rem 0 0;
+}
+
+/* ---------- Sections ---------- */
+/* Leave room for the pinned bar when the page jumps to a section */
+.rv-section,
+.rv-accept {
+  scroll-margin-top: 5.5rem;
+}
+.rv-section {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.rv h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+}
+.rv h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rv-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-items li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.rv-items .meta {
+  margin-top: 0.15rem;
+}
+.rv-total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.6rem 0 0;
+  font-weight: 700;
+}
+
+/* Timeline: dots joined by a line */
+.rv-timeline {
+  position: relative;
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1.75rem;
+  list-style: none;
+}
+.rv-timeline::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 2px;
+  background: var(--line);
+}
+.rv-timeline li {
+  position: relative;
+  padding: 0.35rem 0;
+}
+.rv-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -1.6rem;
+  top: 0.55rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--green);
+}
+.rv-timeline .item-top strong {
+  white-space: nowrap;
+}
+
+.rv-bullets {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.rv-bullets li {
+  margin: 0.3rem 0;
+}
+
+/* The "I agree" box at the end of each section: the whole row is the tap target */
+.rv .rv-agree {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  font-weight: 600;
+  background: var(--green-soft);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.rv .rv-agree input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--green);
+}
+/* Pointed out when the client tries to accept before agreeing */
+.rv .rv-agree.needs {
+  border-color: var(--accent);
+  background: #eef2ff;
+}
+
+/* ---------- Accept step ---------- */
+.rv-accept {
+  margin-top: 2rem;
+  padding: 1.25rem 1rem;
+  background: var(--mint);
+  border-radius: var(--radius);
+}
+.rv-accept h2 {
+  margin-bottom: 0.25rem;
+}
+.rv .accept-note {
+  margin-top: 1rem;
+}
+.rv .progress.done {
+  color: var(--green-dark);
+}
+.rv button.wide {
+  border-radius: 999px;
+}
+.rv .rv-primary {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+/* ---------- Accepted ---------- */
+.rv-done {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1rem;
+  background: var(--green-soft);
+  border-radius: var(--radius);
+}
+.rv-done h2 {
+  margin-bottom: 0.25rem;
+  color: var(--green-dark);
+}
+.rv .nowrap {
+  white-space: nowrap;
+}
+.rv-done p {
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- Question and footer ---------- */
+.rv .question-box {
+  border-color: var(--line);
+  border-radius: var(--radius);
+}
+.rv-foot {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.rv-foot strong {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (min-width: 48rem) {
+  .rv main {
+    padding: 2.5rem 1.5rem 2rem;
+  }
+  .rv h1 {
+    font-size: 2.5rem;
+  }
+  /* Line the bar's contents up with the page column */
+  .pin-bar {
+    padding-inline: max(1.5rem, calc((100% - 40rem) / 2 + 1.5rem));
+  }
+}

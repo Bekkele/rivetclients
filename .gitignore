@@ -10,3 +10,6 @@ node_modules/
 .vscode/
 .idea/
 *.log
+
+# Design audit screenshots (they show real emails and client names)
+design-audit/

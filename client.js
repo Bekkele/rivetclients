@@ -14,16 +14,24 @@ const proposalEl = document.getElementById("proposal");
 const acceptForm = document.getElementById("accept-form");
 const acceptBox = document.getElementById("accept-box");
 const acceptedBanner = document.getElementById("accepted-banner");
-const tickIntro = document.getElementById("tick-intro");
 const tickProgress = document.getElementById("tick-progress");
 const acceptMessage = document.getElementById("accept-message");
 const nameInput = document.getElementById("accept-name");
 const emailInput = document.getElementById("accept-email");
 const questionForm = document.getElementById("question-form");
 const questionStatus = document.getElementById("question-status");
+const pinBar = document.getElementById("pin-bar");
+const pinSummary = document.getElementById("pin-summary");
+const pinAccept = document.getElementById("pin-accept");
 
 const token = window.location.hash.slice(1);
 let db = null;
+
+// Which item ids each "I agree" box covers. accept_proposal in the database
+// still checks that every single item id is sent.
+const sectionItems = { plan: [], revisions: [], exclusions: [] };
+let totalText = "";
+let currentProposal = null; // the loaded proposal, used by the thank-you message
 
 const NOT_FOUND =
   "We couldn't find this proposal. The link may be incomplete or mistyped. " +
@@ -42,6 +50,7 @@ window.addEventListener("hashchange", () => window.location.reload());
 acceptForm.addEventListener("change", updateProgress);
 acceptForm.addEventListener("submit", handleAccept);
 questionForm.addEventListener("submit", handleQuestion);
+pinAccept.addEventListener("click", goToNextStep);
 
 // ======================================================
 // Loading and showing the proposal
@@ -65,42 +74,67 @@ async function loadProposal() {
 }
 
 function showProposal(p) {
+  currentProposal = p;
   document.title = `${p.deal_title}: proposal`;
+  totalText = money.format(p.total_cad);
+
+  // Header: who it's from, the title and the price first
+  setText("p-from", `${p.from_email} has sent you a proposal`);
+  setText("pin-from", p.from_email);
   setText("p-title", p.deal_title);
-  setText("p-meta",
-    `For ${p.client_name} from ${p.from_email} · Version ${p.version} · Sent ${isoDate(p.sent_at)}`);
+  setText("p-total-big", totalText);
+  const lastDate = p.milestones.map((m) => m.date).sort().at(-1);
+  const summary = [];
+  if (lastDate) summary.push(`Ready by ${lastDate}`);
+  summary.push(roundsShort(p.revision_rounds));
+  setText("p-summary", summary.join(" · "));
+  setText("p-meta", `For ${p.client_name} · Version ${p.version} · Sent ${isoDate(p.sent_at)}`);
   setText("p-intro", p.intro || "");
 
-  // Deliverables: name and price, with the description underneath
-  fillChecks("p-deliverables", null, p.deliverables, (item) => {
+  // The plan: what's included (name, price, description)…
+  const deliverables = document.getElementById("p-deliverables");
+  for (const item of p.deliverables) {
     const top = el("span", { className: "item-top" });
     top.append(el("strong", { textContent: item.name }), el("span", { textContent: money.format(item.price) }));
-    const parts = [top];
-    if (item.description) parts.push(el("span", { className: "meta", textContent: item.description }));
-    return parts;
-  });
-  setText("p-total", money.format(p.total_cad));
+    const li = el("li");
+    li.append(top);
+    if (item.description) li.append(el("p", { className: "meta", textContent: item.description }));
+    deliverables.append(li);
+  }
+  setText("p-total", totalText);
 
-  // Revision rounds: one item to tick, with the id "revisions"
-  const rounds = p.revision_rounds;
-  const roundsText =
-    rounds === 0 ? "No revision rounds are included." :
-    rounds === 1 ? "1 round of revisions is included." :
-    `${rounds} rounds of revisions are included.`;
-  fillChecks("p-revisions", null, [{ id: "revisions" }], () => [el("span", { textContent: roundsText })]);
-
-  // Timeline
-  fillChecks("p-milestones", "timeline-section", p.milestones, (item) => {
+  // …and the timeline, in date order
+  const milestones = document.getElementById("p-milestones");
+  for (const item of [...p.milestones].sort((a, b) => a.date.localeCompare(b.date))) {
     const top = el("span", { className: "item-top" });
     top.append(el("span", { textContent: item.name }), el("strong", { textContent: item.date }));
-    return [top];
-  });
+    const li = el("li");
+    li.append(top);
+    milestones.append(li);
+  }
+  document.getElementById("timeline-part").hidden = p.milestones.length === 0;
+  sectionItems.plan = [...p.deliverables, ...p.milestones].map((i) => i.id);
+
+  // Revision rounds
+  const rounds = p.revision_rounds;
+  setText("p-revisions",
+    rounds === 0 ? "No revision rounds are included. Any changes after delivery would be a change request." :
+    rounds === 1 ? "1 round of revisions is included. More rounds can be added later by change request." :
+    `${rounds} rounds of revisions are included. More rounds can be added later by change request.`);
+  sectionItems.revisions = ["revisions"];
 
   // Exclusions
-  fillChecks("p-exclusions", "exclusions-section", p.exclusions, (item) =>
-    [el("span", { textContent: item.text })]);
+  const exclusions = document.getElementById("p-exclusions");
+  for (const item of p.exclusions) exclusions.append(el("li", { textContent: item.text }));
+  const hasExclusions = p.exclusions.length > 0;
+  document.getElementById("exclusions-section").hidden = !hasExclusions;
+  sectionItems.exclusions = p.exclusions.map((i) => i.id);
+  if (!hasExclusions) {
+    // No box to tick for a section that isn't shown
+    document.querySelector('[data-section="exclusions"]').remove();
+  }
 
-  // Payment terms (read only)
+  // Payment terms (covered by the sentence above the Accept button)
   setText("p-payment", p.payment_terms || "");
   document.getElementById("payment-section").hidden = !p.payment_terms;
 
@@ -111,55 +145,76 @@ function showProposal(p) {
   proposalEl.hidden = false;
 
   if (p.accepted) {
-    showAccepted(p.accepted.name, p.accepted.at, false);
+    showAccepted(p.accepted.name, p.accepted.at, false, p);
   } else {
+    pinBar.hidden = false;
     updateProgress();
   }
 }
 
-// One checkbox per item. makeLabel returns what goes inside the label.
-function fillChecks(listId, sectionId, items, makeLabel) {
-  if (sectionId) document.getElementById(sectionId).hidden = items.length === 0;
-  const list = document.getElementById(listId);
-  for (const item of items) {
-    const id = "item-" + item.id;
-    const checkbox = el("input", { type: "checkbox", id, value: item.id, className: "item-check" });
-    const label = el("label", { htmlFor: id });
-    label.append(...makeLabel(item));
-    const li = el("li", { className: "check-item" });
-    li.append(checkbox, label);
-    list.append(li);
-  }
+function roundsShort(n) {
+  return n === 1 ? "1 revision round" : `${n} revision rounds`;
 }
 
 // ======================================================
-// Ticking and accepting
+// Agreeing and accepting
 // ======================================================
 
-function allChecks() {
-  return [...acceptForm.querySelectorAll(".item-check")];
+function sectionChecks() {
+  return [...acceptForm.querySelectorAll(".section-check")];
 }
 
 function updateProgress() {
-  const checks = allChecks();
-  const ticked = checks.filter((c) => c.checked).length;
-  tickProgress.textContent = ticked === checks.length
-    ? `All ${checks.length} items ticked. Add your name and email to accept.`
-    : `${ticked} of ${checks.length} items ticked`;
-  tickProgress.classList.toggle("done", ticked === checks.length);
+  const checks = sectionChecks();
+  const agreed = checks.filter((c) => c.checked).length;
+  const allDone = agreed === checks.length;
+
+  pinSummary.textContent = `${totalText} · ${agreed} of ${checks.length} agreed`;
+  pinAccept.classList.toggle("ready", allDone);
+  tickProgress.textContent = allDone
+    ? `All ${checks.length} parts agreed. Add your name and email to accept.`
+    : `${agreed} of ${checks.length} parts agreed. Tick each "I agree" box above to accept.`;
+  tickProgress.classList.toggle("done", allDone);
+  // The "tick these first" message is out of date once everything is agreed
+  if (allDone && acceptMessage.textContent.startsWith("Tick")) acceptMessage.textContent = "";
+
+  // Clear the highlight from boxes that are now ticked
+  checks.forEach((c) => { if (c.checked) c.closest(".rv-agree").classList.remove("needs"); });
+}
+
+// The pinned Accept button: go to the first part still to agree, or to the Accept step
+function goToNextStep() {
+  const next = sectionChecks().find((c) => !c.checked);
+  if (next) {
+    pointTo(next);
+  } else {
+    acceptBox.scrollIntoView({ behavior: smoothOrNot(), block: "start" });
+    nameInput.focus({ preventScroll: true });
+  }
+}
+
+function pointTo(checkbox) {
+  checkbox.closest(".rv-agree").classList.add("needs");
+  checkbox.closest(".rv-agree").scrollIntoView({ behavior: smoothOrNot(), block: "center" });
+  checkbox.focus({ preventScroll: true });
+}
+
+function smoothOrNot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
 
 async function handleAccept(event) {
   event.preventDefault();
   acceptMessage.textContent = "";
 
-  // Every item must be ticked
-  const checks = allChecks();
-  const unticked = checks.filter((c) => !c.checked);
-  if (unticked.length > 0) {
-    acceptMessage.textContent =
-      `Tick all ${checks.length} items to accept. ${unticked.length} still to go.`;
-    unticked[0].focus();
+  // Every part must be agreed
+  const checks = sectionChecks();
+  const missing = checks.filter((c) => !c.checked);
+  if (missing.length > 0) {
+    const names = missing.map((c) => c.closest(".rv-section").querySelector("h2").textContent);
+    acceptMessage.textContent = `Tick "I agree" in: ${names.join(", ")}.`;
+    missing.forEach((c) => c.closest(".rv-agree").classList.add("needs"));
+    pointTo(missing[0]);
     return;
   }
 
@@ -175,12 +230,15 @@ async function handleAccept(event) {
     return;
   }
 
+  // Every item id from every agreed part
+  const itemIds = checks.flatMap((c) => sectionItems[c.dataset.section]);
+
   setBusy(acceptForm, true);
   const { data, error } = await db.rpc("accept_proposal", {
     p_token: token,
     p_name: nameInput.value.trim(),
     p_email: emailInput.value.trim(),
-    p_item_ids: checks.map((c) => c.value),
+    p_item_ids: itemIds,
   });
   setBusy(acceptForm, false);
 
@@ -193,21 +251,32 @@ async function handleAccept(event) {
     return;
   }
 
-  showAccepted(nameInput.value.trim(), data, true);
+  showAccepted(nameInput.value.trim(), data, true, currentProposal);
 }
 
-// Locks the page and shows who accepted, and when
-function showAccepted(name, at, justNow) {
-  allChecks().forEach((c) => {
+// Locks the page and shows who accepted, when, and what happens next
+function showAccepted(name, at, justNow, p) {
+  sectionChecks().forEach((c) => {
     c.checked = true;
     c.disabled = true;
   });
   acceptBox.hidden = true;
-  tickIntro.hidden = true;
+  pinBar.hidden = true;
 
-  acceptedBanner.textContent = justNow
-    ? `Thank you, ${name}. You accepted this proposal on ${isoDateTime(at)}. You can close this page.`
-    : `Accepted by ${name} on ${isoDateTime(at)}.`;
+  setText("done-title", justNow ? `Thank you, ${name}` : "Accepted");
+  const when = isoDateTime(at);
+  setParts("done-text", justNow
+    ? ["You accepted this proposal on ", [when], "."]
+    : [`${name} accepted this proposal on `, [when], "."]);
+
+  const first = p ? [...p.milestones].sort((a, b) => a.date.localeCompare(b.date))[0] : null;
+  const from = p ? p.from_email : "The sender";
+  setParts("done-next", [
+    `${from} can see your answer`,
+    ...(first ? [` and will be in touch about the first step: ${first.name}, by `, [first.date], "."] : ["."]),
+    " Keep this link to look back at what you agreed to.",
+  ]);
+
   acceptedBanner.hidden = false;
   if (justNow) acceptedBanner.focus();
 }
@@ -249,6 +318,14 @@ function setBusy(form, isBusy) {
 // textContent (never innerHTML) so nothing in the proposal can run as code
 function setText(id, text) {
   document.getElementById(id).textContent = text;
+}
+
+// Text made of parts: a plain string, or [string] for a part that must not
+// wrap onto two lines (like a date). Still textContent only, never HTML.
+function setParts(id, parts) {
+  const target = document.getElementById(id);
+  target.replaceChildren(...parts.map((part) =>
+    Array.isArray(part) ? el("span", { className: "nowrap", textContent: part[0] }) : part));
 }
 
 function el(tag, props = {}) {

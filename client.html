@@ -8,58 +8,91 @@
   <!-- Don't tell other sites which page a visitor came from -->
   <meta name="referrer" content="no-referrer">
   <title>Your proposal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="client-ui.css?v=2">
 </head>
-<body class="client">
+<body class="client rv">
   <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Pinned to the top while scrolling: price, progress and Accept -->
+  <div id="pin-bar" class="pin-bar" role="region" aria-label="Proposal summary" hidden>
+    <p class="pin-text">
+      <span id="pin-from" class="pin-from"></span>
+      <span id="pin-summary" class="pin-summary"></span>
+    </p>
+    <button type="button" id="pin-accept" class="pin-btn">Accept</button>
+  </div>
 
   <main id="main" tabindex="-1">
     <p id="status" role="status">Loading…</p>
 
     <!-- client.js fills this in once the proposal loads -->
     <article id="proposal" hidden>
-      <header class="proposal-header">
+      <header class="rv-head">
+        <p id="p-from" class="kicker"></p>
         <h1 id="p-title"></h1>
+        <p class="rv-price"><span id="p-total-big"></span> <span class="meta">CAD, before tax</span></p>
+        <p id="p-summary" class="meta"></p>
         <p id="p-meta" class="meta"></p>
       </header>
 
       <p id="p-intro" class="intro"></p>
 
       <!-- Shown once the proposal has been accepted -->
-      <p id="accepted-banner" class="banner" tabindex="-1" hidden></p>
+      <section id="accepted-banner" class="rv-done" tabindex="-1" aria-labelledby="done-title" hidden>
+        <h2 id="done-title"></h2>
+        <p id="done-text"></p>
+        <p id="done-next"></p>
+      </section>
 
       <form id="accept-form" novalidate>
-        <p id="tick-intro" class="tick-intro">Tick each item to accept it.</p>
+        <!-- The plan: what's included and when -->
+        <section id="sec-plan" class="rv-section" aria-labelledby="h-plan">
+          <h2 id="h-plan">The plan</h2>
+          <h3>What's included</h3>
+          <ul id="p-deliverables" class="rv-items"></ul>
+          <p class="rv-total"><span>Total</span> <strong id="p-total"></strong></p>
 
-        <fieldset>
-          <legend>What's included</legend>
-          <ul id="p-deliverables" class="check-list"></ul>
-          <p class="client-total">Total <strong id="p-total"></strong> <span class="meta">CAD, before tax</span></p>
-        </fieldset>
+          <div id="timeline-part">
+            <h3>Timeline</h3>
+            <ol id="p-milestones" class="rv-timeline"></ol>
+          </div>
 
-        <fieldset>
-          <legend>Revisions</legend>
-          <ul id="p-revisions" class="check-list"></ul>
-        </fieldset>
+          <label class="rv-agree">
+            <input type="checkbox" class="section-check" data-section="plan">
+            I agree to the work, prices and dates
+          </label>
+        </section>
 
-        <fieldset id="timeline-section">
-          <legend>Timeline</legend>
-          <ul id="p-milestones" class="check-list"></ul>
-        </fieldset>
+        <section id="sec-revisions" class="rv-section" aria-labelledby="h-revisions">
+          <h2 id="h-revisions">Revisions</h2>
+          <p id="p-revisions"></p>
+          <label class="rv-agree">
+            <input type="checkbox" class="section-check" data-section="revisions">
+            I agree to the revision rounds
+          </label>
+        </section>
 
-        <fieldset id="exclusions-section">
-          <legend>Not included</legend>
-          <p class="meta">Tick each one to confirm you understand it isn't part of this project.</p>
-          <ul id="p-exclusions" class="check-list"></ul>
-        </fieldset>
+        <section id="exclusions-section" class="rv-section" aria-labelledby="h-exclusions">
+          <h2 id="h-exclusions">Not included</h2>
+          <ul id="p-exclusions" class="rv-bullets"></ul>
+          <label class="rv-agree">
+            <input type="checkbox" class="section-check" data-section="exclusions">
+            I understand these aren't part of this project
+          </label>
+        </section>
 
-        <section id="payment-section" class="payment" aria-labelledby="payment-heading">
-          <h2 id="payment-heading">Payment terms</h2>
+        <section id="payment-section" class="rv-section" aria-labelledby="h-payment">
+          <h2 id="h-payment">Payment terms</h2>
           <p id="p-payment" class="intro"></p>
         </section>
 
         <!-- Name, email and the Accept button -->
-        <div id="accept-box" class="accept-box">
+        <section id="accept-box" class="rv-accept" tabindex="-1" aria-labelledby="h-accept">
+          <h2 id="h-accept">Accept the proposal</h2>
           <p id="tick-progress" class="progress" aria-live="polite"></p>
 
           <label for="accept-name">Your full name</label>
@@ -68,10 +101,10 @@
           <label for="accept-email">Your email</label>
           <input id="accept-email" name="email" type="email" autocomplete="email" maxlength="320" required>
 
-          <p class="meta">By tapping Accept, you agree to every item ticked above.</p>
-          <button type="submit" class="wide">Accept proposal</button>
+          <p class="meta accept-note">By accepting, you agree to everything in this proposal, including the payment terms. Your answer is saved with the date and time, and it can't be changed.</p>
+          <button type="submit" class="wide rv-primary">Accept proposal</button>
           <p id="accept-message" class="message" role="alert"></p>
-        </div>
+        </section>
       </form>
 
       <!-- A question instead of accepting -->
@@ -93,10 +126,11 @@
       </details>
 
       <p id="p-tracking" class="meta tracking"></p>
+      <footer class="rv-foot">Sent with <strong>Rivet Clients</strong></footer>
     </article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="client.js?v=7"></script>
+  <script src="client.js?v=8"></script>
 </body>
 </html>
