@@ -300,7 +300,12 @@ async function handleQuestion(event) {
   setBusy(questionForm, false);
 
   if (error) {
-    questionStatus.textContent = "Couldn't send your question: " + error.message;
+    // The database limits questions per link (5 an hour, 50 in total)
+    const m = error.message || "";
+    questionStatus.textContent =
+      m.includes("Too many questions") ? "You've sent several questions in the last hour. Please wait a while before sending another, or reply to the email this link came in."
+      : m.includes("question limit") ? "This link can't take more questions. Please reply to the email this link came in."
+      : "Couldn't send your question: " + m;
     return;
   }
   questionForm.reset();
