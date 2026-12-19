@@ -8,9 +8,13 @@
   <!-- Don't tell other sites which page a visitor came from -->
   <meta name="referrer" content="no-referrer">
   <title>Change request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="client-ui.css?v=5">
 </head>
-<body class="client">
+<body class="client rv">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <main id="main" tabindex="-1">
@@ -18,49 +22,70 @@
 
     <!-- change.js fills this in once the change request loads -->
     <article id="change" hidden>
-      <header class="proposal-header">
-        <h1>Change request</h1>
+      <header class="rv-head">
+        <p id="c-from" class="kicker"></p>
+        <h1 id="c-title"></h1>
         <p id="c-meta" class="meta"></p>
       </header>
 
       <section aria-labelledby="asked-heading">
-        <h2 id="asked-heading">What's changing</h2>
-        <p id="c-description" class="intro"></p>
+        <h2 id="asked-heading" class="visually-hidden">What's changing</h2>
+        <p id="c-description" class="intro rv-lead"></p>
       </section>
 
-      <section aria-labelledby="cost-heading">
-        <h2 id="cost-heading">What it adds</h2>
-        <dl class="details change-details">
-          <dt>Extra cost</dt>
-          <dd><strong id="c-cost"></strong> <span class="meta">CAD, before tax</span></dd>
-          <dt>Extra time</dt>
-          <dd id="c-days"></dd>
-          <dt id="c-rounds-label">Extra revisions</dt>
-          <dd id="c-rounds"></dd>
-          <dt>New project total</dt>
-          <dd id="c-total"></dd>
+      <!-- The total before and after, plus what else it adds -->
+      <section class="rv-change-sum" aria-labelledby="sum-heading">
+        <h2 id="sum-heading" class="visually-hidden">What it changes</h2>
+        <dl class="rv-before-after">
+          <div>
+            <dt id="c-before-label">Total now</dt>
+            <dd id="c-before"></dd>
+          </div>
+          <div>
+            <dt id="c-after-label">With this change</dt>
+            <dd id="c-after"></dd>
+          </div>
         </dl>
+        <p id="c-adds" class="rv-adds"></p>
+        <p class="meta">Prices in CAD, before tax.</p>
       </section>
 
       <!-- Shown once it's been answered -->
-      <p id="decided-banner" class="banner" tabindex="-1" hidden></p>
+      <section id="decided-banner" class="rv-done" tabindex="-1" aria-labelledby="decided-title" hidden>
+        <h2 id="decided-title"></h2>
+        <p id="decided-text"></p>
+        <p id="decided-next"></p>
+      </section>
 
-      <form id="decide-form" class="accept-box" novalidate>
+      <form id="decide-form" class="rv-accept" novalidate>
+        <fieldset class="rv-choices">
+          <legend><h2>Your answer</h2></legend>
+          <label class="rv-choice">
+            <input type="radio" name="decision" value="approved">
+            <span><strong>Approve this change</strong><span id="approve-hint" class="meta"></span></span>
+          </label>
+          <label class="rv-choice">
+            <input type="radio" name="decision" value="declined">
+            <span><strong>Decline</strong><span class="meta">Nothing is added. The project carries on as agreed.</span></span>
+          </label>
+        </fieldset>
+
         <label for="decide-name">Your full name</label>
         <input id="decide-name" name="name" type="text" autocomplete="name" maxlength="200" required>
 
         <label for="decide-email">Your email</label>
         <input id="decide-email" name="email" type="email" autocomplete="email" maxlength="320" required>
 
-        <p class="meta">Approving adds the cost and time above to your project. Your answer is recorded and can't be changed.</p>
-        <button type="submit" name="decision" value="approved" class="wide">Approve change</button>
-        <button type="submit" name="decision" value="declined" class="wide secondary">Decline</button>
+        <p id="decide-explain" class="meta accept-note"></p>
+        <button type="submit" id="decide-button" class="wide rv-primary">Send my answer</button>
         <p id="decide-message" class="message" role="alert"></p>
       </form>
+
+      <footer class="rv-foot">Sent with <strong>Rivet Clients</strong></footer>
     </article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="change.js?v=12"></script>
+  <script src="change.js?v=13"></script>
 </body>
 </html>
