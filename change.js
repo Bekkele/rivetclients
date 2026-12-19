@@ -60,9 +60,14 @@ function showChange(c) {
   document.getElementById("c-rounds").hidden = rounds === 0;
   setText("c-rounds", `${rounds} ${rounds === 1 ? "round" : "rounds"}`);
 
+  // While waiting: the total if approved, and today's total.
+  // Once answered, "now" would be out of date, so show the result instead.
+  const withChange = money.format(Number(c.current_total_cad) + Number(c.extra_cost_cad));
+  const withoutChange = money.format(c.current_total_cad);
   setText("c-total",
-    `${money.format(Number(c.current_total_cad) + Number(c.extra_cost_cad))} ` +
-    `(now ${money.format(c.current_total_cad)})`);
+    c.status === "approved" ? withChange
+      : c.status === "declined" ? `${withoutChange} (unchanged)`
+      : `${withChange} (now ${withoutChange})`);
 
   statusEl.hidden = true;
   changeEl.hidden = false;

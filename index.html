@@ -383,6 +383,17 @@
               <button id="proposal-send" type="button" class="secondary">Send to client…</button>
             </div>
           </form>
+
+          <!-- Asks before sending, on the page itself (pop-ups are blocked in some phone browsers) -->
+          <div id="send-confirm" class="card warning" hidden>
+            <h3 id="send-confirm-title" tabindex="-1">Send this proposal?</h3>
+            <p>It will be saved as version 1 and you'll get a link for your client.
+              You won't be able to edit it after sending.</p>
+            <div class="actions">
+              <button id="send-confirm-yes" type="button">Send proposal</button>
+              <button id="send-confirm-no" type="button" class="secondary">Cancel</button>
+            </div>
+          </div>
           <p id="proposal-message" class="message" role="status"></p>
         </section>
 
@@ -404,7 +415,7 @@
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=12"></script>
-  <script src="proposal.js?v=12"></script>
+  <script src="proposal.js?v=13"></script>
   <script src="scope.js?v=12"></script>
   <script src="revisions.js?v=12"></script>
   <script src="changes.js?v=12"></script>

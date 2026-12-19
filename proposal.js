@@ -23,6 +23,10 @@ const addDeliverableButton = document.getElementById("add-deliverable");
 const addMilestoneButton = document.getElementById("add-milestone");
 const addExclusionButton = document.getElementById("add-exclusion");
 const proposalSendButton = document.getElementById("proposal-send");
+const sendConfirmEl = document.getElementById("send-confirm");
+const sendConfirmTitle = document.getElementById("send-confirm-title");
+const sendConfirmYes = document.getElementById("send-confirm-yes");
+const sendConfirmNo = document.getElementById("send-confirm-no");
 const sharePanel = document.getElementById("share-panel");
 const shareSentEl = document.getElementById("share-sent");
 const shareOpenedEl = document.getElementById("share-opened");
@@ -81,6 +85,11 @@ proposalForm.addEventListener("submit", async (event) => {
   await saveDraft();
 });
 proposalSendButton.addEventListener("click", handleSendProposal);
+sendConfirmYes.addEventListener("click", confirmSendProposal);
+sendConfirmNo.addEventListener("click", () => {
+  closeSendConfirm();
+  proposalSendButton.focus();
+});
 shareCopyButton.addEventListener("click", handleCopyLink);
 
 // Select the whole link when the box is focused, ready to copy
@@ -96,6 +105,7 @@ function showProposal(deal, force) {
   if (!force && deal.id === shownDealId) return;
   shownDealId = deal.id;
   showMessage(proposalMessageEl, "");
+  closeSendConfirm();
 
   const proposal = proposals.find((p) => p.deal_id === deal.id);
   if (proposal) {
@@ -181,16 +191,37 @@ function renderSharePanel(deal, proposal) {
 
 async function handleSendProposal() {
   // Check required fields first, then save, so what's sent matches the screen
-  if (!proposalForm.reportValidity()) return;
+  if (!checkProposalFields()) return;
   const saved = await saveDraft();
   if (!saved) return;
 
-  const ok = window.confirm(
-    "Send this proposal?\n\nIt will be saved as version 1 and you'll get a link for your client. " +
-    "You won't be able to edit it after sending."
-  );
-  if (!ok) return;
+  // Ask on the page, not with a pop-up: some phone browsers block pop-ups silently
+  sendConfirmEl.hidden = false;
+  proposalSendButton.disabled = true;
+  sendConfirmTitle.scrollIntoView({ block: "center" });
+  sendConfirmTitle.focus();
+}
 
+function closeSendConfirm() {
+  sendConfirmEl.hidden = true;
+  proposalSendButton.disabled = false;
+}
+
+// Phone browsers often don't show the "Please fill out this field" bubble,
+// so say which field needs fixing and move to it
+function checkProposalFields() {
+  const problem = proposalForm.querySelector("input:invalid, textarea:invalid, select:invalid");
+  if (!problem) return true;
+  const label = (problem.labels && problem.labels[0] && problem.labels[0].textContent.trim()) ||
+    problem.getAttribute("aria-label") || "a required field";
+  showMessage(proposalMessageEl, `Check “${label}”: ${problem.validationMessage}`, true);
+  problem.scrollIntoView({ block: "center" });
+  problem.focus();
+  return false;
+}
+
+async function confirmSendProposal() {
+  closeSendConfirm();
   const proposal = proposals.find((p) => p.deal_id === shownDealId);
   setFormBusy(proposalForm, true);
   const { error } = await db.rpc("send_proposal", { p_proposal_id: proposal.id });
