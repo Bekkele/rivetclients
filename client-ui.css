@@ -447,3 +447,35 @@
 .rv-done.neutral h2 {
   color: var(--ink);
 }
+
+/* ---------- Account closed (closed.js) ---------- */
+.rv-closed {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 2px solid #b91c1c;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+}
+.rv-closed h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+.rv-closed p {
+  margin: 0 0 0.75rem;
+}
+/* Nothing can be answered on a closed account, so hide the ways to try */
+.account-closed #pin-bar,
+.account-closed .rv-agree,
+.account-closed #accept-box,
+.account-closed #question-box,
+.account-closed #decide-form {
+  display: none !important;
+}
+@media print {
+  .rv-closed button {
+    display: none;
+  }
+}
+.nowrap {
+  white-space: nowrap;
+}

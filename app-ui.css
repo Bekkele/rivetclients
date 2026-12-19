@@ -527,3 +527,31 @@
     margin-left: 0;
   }
 }
+
+/* ---------- Account (#account) ---------- */
+.account-close {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+  background: #fff;
+}
+.account-close h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+.account-close ul:not(.plain-list) {
+  padding-left: 1.25rem;
+}
+#account-records li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line, #dde3d6);
+}
+/* Closing for good: red, white text (6.5:1) */
+button.danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+button.danger:hover {
+  background: #991b1b;
+  border-color: #991b1b;
+}

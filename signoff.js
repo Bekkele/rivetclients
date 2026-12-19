@@ -52,6 +52,7 @@ async function loadSignoff() {
     return;
   }
   showSignoff(data);
+  showIfAccountClosed(document.getElementById("signoff")); // in closed.js
 }
 
 function showSignoff(s) {

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css?v=12">
-  <link rel="stylesheet" href="app-ui.css?v=3">
+  <link rel="stylesheet" href="app-ui.css?v=4">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,6 +24,7 @@
     <a id="nav-new-deal" class="button nav-new" href="#deals" hidden>+ New deal</a>
     <div id="user-bar" class="user-bar" hidden>
       <span id="user-email"></span>
+      <a id="account-link" href="#account">Account</a>
       <button id="sign-out" type="button" class="secondary">Sign out</button>
     </div>
   </header>
@@ -149,6 +150,37 @@
             <p id="client-message" class="message" role="status"></p>
           </section>
         </div>
+      </div>
+
+      <!-- Account (#account): close your account (account.js) -->
+      <div id="account-view" class="home-view" hidden>
+        <h1 tabindex="-1">Your account</h1>
+        <p>Signed in as <strong id="account-email"></strong>.</p>
+
+        <section class="card account-close" aria-labelledby="close-title">
+          <h2 id="close-title">Close your account</h2>
+          <p>When you close your account:</p>
+          <ul>
+            <li>You can't sign in any more, and nothing can be changed.</li>
+            <li>Your clients' links keep showing their agreements for 30 days, with a note saying when it will be deleted, so they can save a copy.</li>
+            <li>After 30 days, everything is deleted for good: clients, deals, proposals, acceptances, changes and sign-offs.</li>
+          </ul>
+          <p><strong>This can't be undone.</strong></p>
+
+          <h3>1. Save your agreement records</h3>
+          <p id="account-records-intro">Once your account is closed you can't open these. Open each one and print it or save it as a PDF.</p>
+          <ul id="account-records" class="plain-list"></ul>
+
+          <h3>2. Confirm</h3>
+          <form id="close-form" novalidate>
+            <label for="close-confirm">Type your email to confirm</label>
+            <input id="close-confirm" name="confirm" type="email" autocomplete="off" required>
+            <div class="actions">
+              <button type="submit" class="danger">Close my account</button>
+            </div>
+          </form>
+          <p id="close-message" class="message" role="alert"></p>
+        </section>
       </div>
 
       <!-- Detail page for one deal (#deal/<id>) or one client (#client/<id>) -->
@@ -538,7 +570,7 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
   <script src="proposal.js?v=14"></script>
   <script src="scope.js?v=13"></script>
   <script src="revisions.js?v=12"></script>
@@ -550,5 +582,6 @@
   <script src="edit.js?v=1"></script>
   <script src="deal.js?v=4"></script>
   <script src="plan.js?v=1"></script>
+  <script src="account.js?v=1"></script>
 </body>
 </html>

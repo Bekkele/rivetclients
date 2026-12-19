@@ -54,6 +54,7 @@ async function loadChange() {
     return;
   }
   showChange(data);
+  showIfAccountClosed(document.getElementById("change")); // in closed.js
 }
 
 function showChange(c) {

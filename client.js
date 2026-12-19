@@ -71,6 +71,7 @@ async function loadProposal() {
   }
 
   showProposal(data);
+  showIfAccountClosed(document.getElementById("proposal")); // in closed.js
 }
 
 function showProposal(p) {

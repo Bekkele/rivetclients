@@ -38,6 +38,7 @@ const homeViews = {  // Today (#), Deals (#deals) and Clients (#clients)
   today: document.getElementById("today-view"),
   deals: document.getElementById("deals-view"),
   clients: document.getElementById("clients-view"),
+  account: document.getElementById("account-view"), // #account (account.js)
 };
 const appNav = document.getElementById("app-nav");
 const newDealLink = document.getElementById("nav-new-deal");
@@ -470,7 +471,9 @@ function showView(moveFocus) {
 
   // Not a deal or client: Today, Deals or Clients
   const home = window.location.hash === "#deals" ? "deals"
-    : window.location.hash === "#clients" ? "clients" : "today";
+    : window.location.hash === "#clients" ? "clients"
+    : window.location.hash === "#account" ? "account" : "today";
+  if (home === "account" && !row) renderAccount(); // in account.js
   for (const [name, view] of Object.entries(homeViews)) view.hidden = Boolean(row) || name !== home;
   detailView.hidden = !row;
 
@@ -689,6 +692,9 @@ function friendlyError(error) {
   const message = error.message || "";
   if (message.includes("Invalid login credentials")) {
     return "That email and password don't match. Try again, or create an account.";
+  }
+  if (message.toLowerCase().includes("banned")) {
+    return "This account has been closed, so you can't sign in.";
   }
   if (message.includes("Email not confirmed")) {
     return "Confirm your email first: open the link we sent you, then sign in.";
