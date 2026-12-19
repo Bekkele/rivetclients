@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Agreement record</title>
+  <link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body class="record">
+  <main id="main">
+    <p id="status" role="status">Loading…</p>
+
+    <!-- record.js fills this in. Only the signed-in freelancer can open it. -->
+    <article id="record" hidden>
+      <div class="record-actions no-print">
+        <button id="print" type="button">Print or save as PDF</button>
+        <p class="hint">In the print window, choose “Save as PDF” as the destination.</p>
+      </div>
+
+      <header>
+        <h1>Agreement record</h1>
+        <p id="r-title" class="record-deal"></p>
+        <dl class="details">
+          <dt>Client</dt><dd id="r-client"></dd>
+          <dt>Freelancer</dt><dd id="r-freelancer"></dd>
+          <dt>Record made</dt><dd id="r-made"></dd>
+        </dl>
+      </header>
+
+      <section aria-labelledby="h-scope">
+        <h2 id="h-scope">Accepted scope</h2>
+        <p id="r-accepted" class="record-approval"></p>
+        <p id="r-intro" class="record-intro"></p>
+
+        <h3>Deliverables</h3>
+        <table class="record-table">
+          <thead><tr><th scope="col">Deliverable</th><th scope="col" class="num">Price (CAD)</th></tr></thead>
+          <tbody id="r-deliverables"></tbody>
+          <tfoot><tr><th scope="row">Accepted total</th><td id="r-total" class="num"></td></tr></tfoot>
+        </table>
+
+        <h3>Revision rounds</h3>
+        <p id="r-revisions"></p>
+
+        <div id="r-timeline-box">
+          <h3>Timeline</h3>
+          <ul id="r-milestones" class="record-list"></ul>
+        </div>
+
+        <div id="r-payment-box">
+          <h3>Payment terms</h3>
+          <p id="r-payment" class="record-intro"></p>
+        </div>
+
+        <div id="r-exclusions-box">
+          <h3>Not included</h3>
+          <ul id="r-exclusions" class="record-list"></ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-changes">
+        <h2 id="h-changes">Approved changes</h2>
+        <p id="r-no-changes" class="hint">No approved changes.</p>
+        <table id="r-changes-table" class="record-table">
+          <thead>
+            <tr>
+              <th scope="col">Change</th>
+              <th scope="col" class="num">Cost (CAD)</th>
+              <th scope="col" class="num">Days</th>
+              <th scope="col">Approved by</th>
+            </tr>
+          </thead>
+          <tbody id="r-changes"></tbody>
+        </table>
+        <dl class="details">
+          <dt>Current total</dt><dd id="r-current-total"></dd>
+          <dt>End date</dt><dd id="r-end-date"></dd>
+          <dt>Revision rounds used</dt><dd id="r-rounds-used"></dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="h-signoffs">
+        <h2 id="h-signoffs">Sign-offs</h2>
+        <p id="r-no-signoffs" class="hint">No sign-offs answered yet.</p>
+        <ul id="r-signoffs" class="record-list"></ul>
+      </section>
+
+      <section aria-labelledby="h-history">
+        <h2 id="h-history">Full history</h2>
+        <ol id="r-history" class="plain-list history-list"></ol>
+      </section>
+    </article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="history.js?v=12"></script>
+  <script src="record.js?v=12"></script>
+</body>
+</html>

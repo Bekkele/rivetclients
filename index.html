@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -385,17 +385,31 @@
           </form>
           <p id="proposal-message" class="message" role="status"></p>
         </section>
+
+        <!-- Deals only: everything that happened, oldest first (activity.js) -->
+        <section id="activity-section" class="scope" aria-labelledby="activity-title" hidden>
+          <h2 id="activity-title">Activity</h2>
+          <div class="card">
+            <a id="activity-export" class="button secondary" target="_blank" rel="noopener" hidden>
+              Export agreement record <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+            <p id="activity-empty" class="hint">Nothing has happened on this deal yet.</p>
+            <ol id="activity-list" class="plain-list history-list"></ol>
+          </div>
+        </section>
       </div>
     </section>
   </main>
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=11"></script>
-  <script src="proposal.js?v=11"></script>
-  <script src="scope.js?v=11"></script>
-  <script src="revisions.js?v=11"></script>
-  <script src="changes.js?v=11"></script>
-  <script src="signoffs.js?v=11"></script>
+  <script src="app.js?v=12"></script>
+  <script src="proposal.js?v=12"></script>
+  <script src="scope.js?v=12"></script>
+  <script src="revisions.js?v=12"></script>
+  <script src="changes.js?v=12"></script>
+  <script src="signoffs.js?v=12"></script>
+  <script src="history.js?v=12"></script>
+  <script src="activity.js?v=12"></script>
 </body>
 </html>

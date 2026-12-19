@@ -741,3 +741,121 @@ button.wide {
     padding: calc(var(--space) * 3) calc(var(--space) * 2);
   }
 }
+
+/* ---------- Activity history (deal page and agreement record) ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.history-list li {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  column-gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border, #d4d4d8);
+}
+.history-when {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #52525b);
+}
+.history-text {
+  overflow-wrap: anywhere;
+}
+.history-who {
+  grid-column: 2;
+  font-size: 0.875rem;
+  color: var(--muted, #52525b);
+}
+#activity-export {
+  margin-bottom: 1rem;
+}
+
+/* ---------- Agreement record (record.html) ---------- */
+.record main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+.record h2 {
+  margin-top: 2rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid currentColor;
+}
+.record-deal {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.record-approval {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #15803d;
+  background: #f0fdf4;
+}
+.record-intro {
+  white-space: pre-line;
+}
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.record-table th,
+.record-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem;
+  border-bottom: 1px solid #d4d4d8;
+}
+.record-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.record-desc {
+  font-size: 0.875rem;
+  color: #52525b;
+}
+.record-list li {
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.record-actions {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 36rem) {
+  .history-list li {
+    grid-template-columns: 1fr;
+  }
+  .history-who {
+    grid-column: 1;
+  }
+}
+
+/* Printing: black on white, no buttons, sections don't split mid-row */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .record main {
+    max-width: none;
+    padding: 0;
+  }
+  .record {
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+  }
+  .record-approval {
+    background: none;
+  }
+  .record-table tr,
+  .record-list li,
+  .history-list li {
+    break-inside: avoid;
+  }
+  .record h2 {
+    break-after: avoid;
+  }
+}

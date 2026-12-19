@@ -471,6 +471,7 @@ function showView(moveFocus) {
     showRevisions(kind === "deal" ? row : null); // in revisions.js
     showChangeRequests(kind === "deal" ? row : null, moveFocus); // in changes.js
     showSignoffs(kind === "deal" ? row : null); // in signoffs.js
+    showActivity(kind === "deal" ? row : null); // in activity.js
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";
