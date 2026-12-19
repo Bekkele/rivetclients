@@ -1,0 +1,28 @@
+# Rivet Clients: keep the free Supabase project awake
+# Free Supabase projects pause after about a week with no visits. Paused,
+# client links stop working and the daily account clean-up doesn't run.
+# This asks the database one harmless question every day: is the account
+# behind the link "keep-awake" closed? (There's no such link, so the answer
+# is always empty.) It uses the same public key as the website, so no secrets.
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "30 9 * * *" # every day at 09:30 UTC
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions: {} # this job needs no access to the repo
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ask the database one small question
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            -X POST "https://keowfosmhguodrtgnabl.supabase.co/rest/v1/rpc/get_closure_by_token" \
+            -H "apikey: sb_publishable_xYc_wLN0KgcZ07xVtuz6Jw_cbjySV9s" \
+            -H "Content-Type: application/json" \
+            -d '{"p_token":"keep-awake"}'

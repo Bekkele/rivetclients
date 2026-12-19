@@ -1,0 +1,50 @@
+# Rivet Clients: weekly database backup
+# THIS FILE IS A COPY TO PASTE. It does nothing in this (public) repo.
+# It goes in your PRIVATE backup repo as .github/workflows/backup.yml.
+#
+# Every Sunday it saves the whole database (accounts, structure and data)
+# as a private download on that repo's Actions tab. Each backup deletes
+# itself after 28 days, so data from closed accounts doesn't linger.
+#
+# Needs one secret in the private repo (Settings → Secrets and variables →
+# Actions): SUPABASE_DB_URL = the "Session pooler" connection string from
+# Supabase (Connect button), with your database password filled in.
+#
+# To restore, see https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+
+name: Weekly backup
+
+on:
+  schedule:
+    - cron: "0 8 * * 0" # every Sunday at 08:00 UTC
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Save the database
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir backup
+          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
+          ls -l backup
+
+      - name: Keep it as a private download for 28 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: rivetclients-backup-${{ github.run_number }}
+          path: backup/
+          retention-days: 28
+          if-no-files-found: error

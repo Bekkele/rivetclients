@@ -13,3 +13,7 @@ node_modules/
 
 # Design audit screenshots (they show real emails and client names)
 design-audit/
+
+# Database backups downloaded from the private backup repo (client data)
+rivetclients-backup-*/
+rivetclients-backup-*.zip
