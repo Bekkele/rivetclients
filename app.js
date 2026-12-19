@@ -473,6 +473,7 @@ function showView(moveFocus) {
     showRevisions(kind === "deal" ? row : null); // in revisions.js
     showChangeRequests(kind === "deal" ? row : null, moveFocus); // in changes.js
     showSignoffs(kind === "deal" ? row : null); // in signoffs.js
+    showPlan(kind === "deal" ? row : null); // in plan.js: the timeline
     showActivity(kind === "deal" ? row : null); // in activity.js
     showDealShell(kind === "deal" ? row : null); // in deal.js: header, tabs, summary
     followUpForm.dataset.kind = kind;

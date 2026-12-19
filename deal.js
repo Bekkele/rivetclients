@@ -181,7 +181,7 @@ function nextStep(deal, facts) {
       text: `Waiting on ${who} to sign off ${signoffName(pendingSignoff)}. Sent ${ago(pendingSignoff.created_at)}.`,
       actions: [
         { label: "Copy sign-off link", copy: linkTo("signoff.html", pendingSignoff.token) },
-        { label: "View sign-offs", tab: "plan", focus: "signoffs-section" },
+        { label: "View sign-offs", tab: "plan", focus: "plan-section" },
       ],
     };
   }
@@ -204,7 +204,7 @@ function nextStep(deal, facts) {
     return {
       tone: "you",
       text: `${lastAnswered.decided_by_name} asked for changes on ${signoffName(lastAnswered)}. Make them, then request a new sign-off.`,
-      actions: [{ label: "See what they asked", tab: "plan", focus: "signoffs-section" }],
+      actions: [{ label: "See what they asked", tab: "plan", focus: "plan-section" }],
     };
   }
 
@@ -216,12 +216,12 @@ function nextStep(deal, facts) {
   if (upcoming) {
     return {
       text: `Next up: ${upcoming.name}, due ${upcoming.date}. Request a sign-off when it's ready.`,
-      actions: [{ label: "Request sign-off", tab: "plan", focus: "signoff-new" }],
+      actions: [{ label: "Request sign-off", signoff: upcoming.id }],
     };
   }
   return {
     text: "Every milestone is signed off. Request the final delivery sign-off when you're done.",
-    actions: [{ label: "Request final sign-off", tab: "plan", focus: "signoff-new" }],
+    actions: [{ label: "Request final sign-off", signoff: "final" }],
   };
 }
 
@@ -239,7 +239,7 @@ function linkTo(page, token) {
   return new URL(page, window.location.href).href + "#" + token;
 }
 
-// A button for the "what's happening now" bar: copy a link, or go to a tab
+// A button for the "what's happening now" bar: copy a link, open the sign-off form, or go to a tab
 function makeAction(action, index) {
   const button = el("button", {
     type: "button",
@@ -254,6 +254,10 @@ function makeAction(action, index) {
       } catch {
         showMessage(dealNextMessage, "Couldn't copy. The link is also in the tab below.");
       }
+      return;
+    }
+    if (action.signoff) {
+      openSignoffForm(action.signoff); // signoffs.js: opens the form with this step picked
       return;
     }
     showTab(action.tab, false);

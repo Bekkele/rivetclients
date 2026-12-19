@@ -267,3 +267,106 @@
     order: -1;
   }
 }
+
+/* ---------- Plan tab: timeline ---------- */
+.plan-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-step {
+  position: relative;
+  padding: 0 0 1.5rem 2rem;
+}
+/* The line joining the dots */
+.plan-step::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  bottom: -0.4rem;
+  left: 0.5rem;
+  width: 2px;
+  background: var(--line);
+}
+.plan-step:last-child::before {
+  display: none;
+}
+.plan-step.done::before {
+  background: var(--green);
+}
+/* The dot: filled when done, ringed when now, hollow when coming up */
+.plan-step::after {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  box-sizing: border-box;
+  background: #fff;
+  border: 2px solid #9aa494;
+  border-radius: 50%;
+}
+.plan-step.done::after {
+  background: var(--green);
+  border-color: var(--green);
+}
+.plan-step.now::after {
+  border: 5px solid var(--accent);
+}
+.plan-step.now {
+  margin-left: -0.75rem;
+  padding: 0.75rem 0.75rem 1rem 2.75rem;
+  margin-bottom: 1.5rem;
+  background: #eef2ff;
+  border-radius: var(--radius);
+}
+.plan-step.now::before { top: 1.15rem; left: 1.25rem; }
+.plan-step.now::after  { top: 1.05rem; left: 0.75rem; }
+
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+.plan-head h3 {
+  margin: 0;
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.plan-date {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.plan-state {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.plan-step.done .plan-state { color: var(--green-dark); }
+.plan-step.skipped::after   { border-style: dashed; }
+.plan-step.now .plan-state  { color: #1e37a8; }
+
+.plan-rounds {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.plan-signoffs {
+  margin-top: 0.5rem;
+}
+.plan-step .actions {
+  margin-top: 0.75rem;
+}
+
+/* The full scope stays one click away */
+.scope-more summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -6,9 +6,6 @@
 // el, toISODateTime, clientLinkBox, setFormBusy, showMessage, friendlyError, loadData.
 
 const signoffsSection = document.getElementById("signoffs-section");
-const signoffsEmpty = document.getElementById("signoffs-empty");
-const signoffList = document.getElementById("signoff-list");
-const signoffNewButton = document.getElementById("signoff-new");
 const signoffForm = document.getElementById("signoff-form");
 const signoffFormTitle = document.getElementById("signoff-form-title");
 const signoffWhat = document.getElementById("signoff-what");
@@ -18,7 +15,6 @@ const signoffMessageEl = document.getElementById("signoff-message");
 
 let signoffsDealId = null; // the deal shown in the panel
 
-signoffNewButton.addEventListener("click", openSignoffForm);
 document.getElementById("signoff-cancel").addEventListener("click", closeSignoffForm);
 signoffForm.addEventListener("submit", handleSaveSignoff);
 
@@ -32,7 +28,8 @@ function scopeContent(dealId) {
 // deal is null on a client's page
 function showSignoffs(deal) {
   const content = deal ? scopeContent(deal.id) : null;
-  signoffsSection.hidden = !content;
+  // The form's box shows only while it's open (the timeline's buttons open it)
+  signoffsSection.hidden = !content || signoffForm.hidden;
   if (!content) return;
 
   if (signoffsDealId !== deal.id) {
@@ -46,10 +43,7 @@ function showSignoffs(deal) {
     }
   }
 
-  const list = signoffs.filter((s) => s.deal_id === deal.id);
-  signoffsEmpty.hidden = list.length > 0;
-  signoffList.replaceChildren();
-  for (const s of list) signoffList.append(signoffItem(deal, s));
+  // Each sign-off is drawn on its milestone in the timeline (plan.js uses signoffItem)
 }
 
 function signoffTitle(s) {
@@ -106,10 +100,13 @@ function signoffItem(deal, s) {
 // The form
 // ======================================================
 
-function openSignoffForm() {
+// what: optional milestone id or "final", to pick it in the form (from the timeline)
+function openSignoffForm(what) {
+  showTab("plan", false); // in deal.js
   signoffForm.reset();
+  if (what) signoffWhat.value = what;
   signoffForm.hidden = false;
-  signoffNewButton.hidden = true;
+  signoffsSection.hidden = false;
   showMessage(signoffMessageEl, "");
   signoffFormTitle.scrollIntoView({ block: "start" });
   signoffWhat.focus();
@@ -118,7 +115,7 @@ function openSignoffForm() {
 function closeSignoffForm() {
   signoffForm.reset();
   signoffForm.hidden = true;
-  signoffNewButton.hidden = false;
+  signoffsSection.hidden = true;
 }
 
 async function handleSaveSignoff(event) {
@@ -151,7 +148,7 @@ async function handleSaveSignoff(event) {
 
   closeSignoffForm();
   await loadData(); // redraws the deal page
-  showMessage(signoffMessageEl, "Sign-off request saved. Send the client its link.");
+  showMessage(planMessage, "Sign-off request saved. Send the client its link."); // plan.js
   const item = document.getElementById("signoff-" + newId);
-  if (item) (item.querySelector("input") || signoffNewButton).focus();
+  if (item) item.querySelector("input").focus();
 }
