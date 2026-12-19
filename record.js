@@ -29,7 +29,12 @@ async function loadRecord() {
 
   const { data: deal } = await db.from("deals").select("*").eq("id", dealId).maybeSingle();
   const { data: baseline } = await db.from("scope_baselines").select("*").eq("deal_id", dealId).maybeSingle();
-  if (!deal || !baseline) {
+  // RLS hides other freelancers' deals, so "not found" and "not yours" look the same
+  if (!deal) {
+    statusEl.textContent = "We couldn't find this deal in your account. Check you're signed in to the right account, then open the record from the deal page.";
+    return;
+  }
+  if (!baseline) {
     statusEl.textContent = "There's no accepted scope for this deal yet, so there's no agreement record.";
     return;
   }
