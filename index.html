@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -179,6 +179,37 @@
           </div>
         </section>
 
+        <!-- Deals only: revision rounds used vs included (revisions.js) -->
+        <section id="revisions-section" class="scope" aria-labelledby="revisions-title" hidden>
+          <h2 id="revisions-title">Revisions</h2>
+          <div class="card">
+            <p id="revisions-count" class="revisions-count"></p>
+            <ol id="revision-list" class="plain-list scope-list"></ol>
+
+            <!-- Shown while included rounds are left -->
+            <form id="revision-form" class="revision-form">
+              <div class="detail-forms">
+                <div>
+                  <label for="revision-date">Date</label>
+                  <input id="revision-date" name="done_on" type="date" required>
+                </div>
+                <div>
+                  <label for="revision-note">Note <span class="optional">(optional)</span></label>
+                  <input id="revision-note" name="note" type="text" maxlength="500">
+                </div>
+              </div>
+              <button type="submit">Log revision round</button>
+            </form>
+
+            <!-- Shown once every included round is used -->
+            <div id="revisions-warning" class="warning" hidden>
+              <p id="revisions-warning-text"></p>
+              <button id="revisions-change-request" type="button">Create change request for more rounds</button>
+            </div>
+            <p id="revision-message" class="message" role="status"></p>
+          </div>
+        </section>
+
         <!-- Deals only: the proposal (proposal.js runs this part) -->
         <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
           <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
@@ -270,8 +301,9 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=8"></script>
-  <script src="proposal.js?v=8"></script>
-  <script src="scope.js?v=8"></script>
+  <script src="app.js?v=9"></script>
+  <script src="proposal.js?v=9"></script>
+  <script src="scope.js?v=9"></script>
+  <script src="revisions.js?v=9"></script>
 </body>
 </html>

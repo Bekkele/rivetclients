@@ -340,6 +340,28 @@ h2 {
   white-space: pre-line;
 }
 
+/* Revision tracker */
+.revisions-count {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+.revision-form {
+  margin-top: var(--space);
+}
+/* Amber warning when included rounds are used up */
+.warning {
+  margin-top: var(--space);
+  padding: var(--space);
+  color: #713f12;                 /* dark amber on light amber, 8:1 */
+  background: #fef9c3;
+  border: 1px solid #facc15;
+  border-radius: var(--radius);
+}
+.warning p {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
 .proposal {
   max-width: 52rem;
   margin-top: calc(var(--space) * 2.5);
