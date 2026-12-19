@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css?v=12">
-  <link rel="stylesheet" href="app-ui.css?v=2">
+  <link rel="stylesheet" href="app-ui.css?v=3">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,6 +16,12 @@
   <header class="app-header">
     <p class="logo"><a href="#">rivet <span>clients</span></a></p>
     <!-- Shown only when signed in -->
+    <nav id="app-nav" class="app-nav" aria-label="Main" hidden>
+      <a href="#" data-view="today">Today</a>
+      <a href="#deals" data-view="deals">Deals</a>
+      <a href="#clients" data-view="clients">Clients</a>
+    </nav>
+    <a id="nav-new-deal" class="button nav-new" href="#deals" hidden>+ New deal</a>
     <div id="user-bar" class="user-bar" hidden>
       <span id="user-email"></span>
       <button id="sign-out" type="button" class="secondary">Sign out</button>
@@ -48,19 +54,44 @@
     <!-- Screen 2: signed in -->
     <section id="signed-in" hidden>
 
-      <!-- Home: follow-ups, deals board, plus forms to add deals and clients -->
-      <div id="home-view">
-        <h1 tabindex="-1">Home</h1>
+      <!-- Today (#): what needs you, what you're waiting on, what's coming up (today.js) -->
+      <div id="today-view" class="home-view">
+        <h1 id="today-title" tabindex="-1">Today</h1>
+        <p id="today-summary" class="today-summary"></p>
         <p id="load-message" class="message" role="status"></p>
 
-        <!-- Anything with a follow-up date of today or earlier -->
-        <section class="card follow-ups" aria-labelledby="follow-ups-title">
-          <h2 id="follow-ups-title">Follow up</h2>
-          <ul id="follow-up-list" class="plain-list"></ul>
-          <p id="follow-up-message" class="message" role="status"></p>
-        </section>
+        <div class="today-layout">
+          <div>
+            <section aria-labelledby="your-move-title">
+              <h2 id="your-move-title" class="section-title">Your move</h2>
+              <ul id="your-move-list" class="plain-list today-list"></ul>
+              <p id="follow-up-message" class="message" role="status"></p>
+            </section>
 
-        <h2 class="section-title">Deals</h2>
+            <section aria-labelledby="waiting-title">
+              <h2 id="waiting-title" class="section-title">Waiting on clients</h2>
+              <ul id="waiting-list" class="plain-list today-list"></ul>
+              <p id="waiting-message" class="message" role="status"></p>
+            </section>
+          </div>
+
+          <aside class="today-side" aria-label="Pipeline and coming up">
+            <section class="side-card mint" aria-labelledby="pipeline-title">
+              <h2 id="pipeline-title">Pipeline</h2>
+              <dl id="pipeline-list" class="pipeline"></dl>
+              <a href="#deals">See the board <span aria-hidden="true">›</span></a>
+            </section>
+            <section class="side-card" aria-labelledby="coming-up-title">
+              <h2 id="coming-up-title">Coming up</h2>
+              <ul id="coming-up-list" class="plain-list coming-up"></ul>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Deals (#deals): the board and the New deal form -->
+      <div id="deals-view" class="home-view" hidden>
+        <h1 tabindex="-1">Deals</h1>
         <!-- app.js builds one column per stage in here -->
         <div id="board" class="board" role="region" aria-label="Deals board" tabindex="0"></div>
 
@@ -84,6 +115,17 @@
             </form>
             <p id="deal-message" class="message" role="status"></p>
           </section>
+        </div>
+      </div>
+
+      <!-- Clients (#clients): the list and the New client form -->
+      <div id="clients-view" class="home-view" hidden>
+        <h1 tabindex="-1">Clients</h1>
+        <div class="panels">
+          <section class="card" aria-labelledby="clients-title">
+            <h2 id="clients-title">Your clients</h2>
+            <ul id="client-list" class="plain-list"></ul>
+          </section>
 
           <section class="card" aria-labelledby="new-client-title">
             <h2 id="new-client-title">New client</h2>
@@ -106,17 +148,12 @@
             </form>
             <p id="client-message" class="message" role="status"></p>
           </section>
-
-          <section class="card" aria-labelledby="clients-title">
-            <h2 id="clients-title">Clients</h2>
-            <ul id="client-list" class="plain-list"></ul>
-          </section>
         </div>
       </div>
 
       <!-- Detail page for one deal (#deal/<id>) or one client (#client/<id>) -->
       <div id="detail-view" hidden>
-        <p class="crumb"><a href="#">← Home</a></p>
+        <p class="crumb"><a id="detail-back" href="#deals">← Deals</a></p>
 
         <!-- Title, client, stage and total, then what's happening now (deal.js) -->
         <header class="deal-head">
@@ -461,15 +498,16 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=14"></script>
-  <script src="proposal.js?v=13"></script>
+  <script src="app.js?v=16"></script>
+  <script src="proposal.js?v=14"></script>
   <script src="scope.js?v=13"></script>
   <script src="revisions.js?v=12"></script>
   <script src="changes.js?v=13"></script>
   <script src="signoffs.js?v=13"></script>
   <script src="history.js?v=12"></script>
   <script src="activity.js?v=13"></script>
-  <script src="deal.js?v=2"></script>
+  <script src="today.js?v=2"></script>
+  <script src="deal.js?v=4"></script>
   <script src="plan.js?v=1"></script>
 </body>
 </html>

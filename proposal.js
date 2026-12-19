@@ -102,7 +102,10 @@ shareLinkInput.addEventListener("focus", () => shareLinkInput.select());
 // Called by showView() in app.js. "force" is true when you open a deal;
 // otherwise the editor is left alone so unsaved edits aren't lost.
 function showProposal(deal, force) {
-  if (!force && deal.id === shownDealId) return;
+  if (!force && deal.id === shownDealId) {
+    renderQuestions(deal); // questions can change without touching the editor
+    return;
+  }
   shownDealId = deal.id;
   showMessage(proposalMessageEl, "");
   closeSendConfirm();
@@ -157,18 +160,7 @@ function renderSharePanel(deal, proposal) {
     shareAcceptedEl.textContent = "Not yet";
   }
 
-  // Questions the client left
-  const questions = proposalQuestions.filter((q) => q.version_id === latest.id);
-  questionsBox.hidden = questions.length === 0;
-  questionList.replaceChildren();
-  for (const q of questions) {
-    const item = el("li");
-    item.append(
-      el("p", { className: "deal-meta", textContent: `${q.name} (${q.email}) · ${toISODateTime(q.asked_at)}` }),
-      el("p", { className: "question-text", textContent: q.message })
-    );
-    questionList.append(item);
-  }
+  renderQuestions(deal);
 
   // The client's link. The token goes after #, so it's never sent to the web server.
   const link = new URL("client.html", window.location.href).href + "#" + latest.token;
@@ -187,6 +179,35 @@ function renderSharePanel(deal, proposal) {
     "mailto:" + encodeURIComponent(client && client.email ? client.email : "") +
     "?subject=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(body);
+}
+
+// Questions the client left on the latest sent version, each with
+// "Mark as handled" or the date it was handled
+function renderQuestions(deal) {
+  const proposal = proposals.find((p) => p.deal_id === deal.id);
+  const latest = proposal
+    ? proposalVersions.filter((v) => v.proposal_id === proposal.id).sort((a, b) => b.version - a.version)[0]
+    : null;
+  const questions = latest ? proposalQuestions.filter((q) => q.version_id === latest.id) : [];
+  questionsBox.hidden = questions.length === 0;
+  questionList.replaceChildren();
+  for (const q of questions) {
+    const item = el("li");
+    item.append(
+      el("p", { className: "deal-meta", textContent: `${q.name} (${q.email}) · ${toISODateTime(q.asked_at)}` }),
+      el("p", { className: "question-text", textContent: q.message })
+    );
+    // Handled: say when. Not yet: a button (app.js saves it)
+    if (q.handled_at) {
+      item.append(el("p", { className: "deal-meta", textContent: `Handled ${toISODateTime(q.handled_at)}` }));
+    } else {
+      const button = el("button", { type: "button", className: "secondary", textContent: "Mark as handled" });
+      button.setAttribute("aria-label", `Mark as handled: question from ${q.name}, ${toISODate(new Date(q.asked_at))}`);
+      button.addEventListener("click", () => markQuestionsHandled([q.id], shareMessageEl));
+      item.append(button);
+    }
+    questionList.append(item);
+  }
 }
 
 async function handleSendProposal() {

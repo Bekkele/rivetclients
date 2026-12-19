@@ -142,13 +142,21 @@ function nextStep(deal, facts) {
 
   // Sent, waiting for the client to accept
   if (!facts.acceptance) {
-    const questions = proposalQuestions.filter((q) => q.version_id === facts.latest.id);
+    // Questions you haven't marked as handled yet
+    const questions = proposalQuestions.filter((q) => q.version_id === facts.latest.id && !q.handled_at);
     if (questions.length) {
       const last = questions[questions.length - 1];
+      const when = toISODate(new Date(last.asked_at));
+      const one = questions.length === 1;
       return {
         tone: "you",
-        text: `${last.name} asked a question on ${toISODate(new Date(last.asked_at))}. Reply by email.`,
-        actions: [{ label: "Read the question", tab: "proposal", focus: "questions-box" }],
+        text: one
+          ? `${last.name} asked a question on ${when}. Reply by email, then mark it as handled.`
+          : `${last.name} asked ${questions.length} questions (latest on ${when}). Reply by email, then mark them as handled.`,
+        actions: [
+          { label: one ? "Read the question" : "Read the questions", tab: "proposal", focus: "questions-box" },
+          { label: "Mark as handled", handled: questions.map((q) => q.id) },
+        ],
       };
     }
     const opens = proposalOpens.filter((o) => o.version_id === facts.latest.id).length;
@@ -254,6 +262,10 @@ function makeAction(action, index) {
       } catch {
         showMessage(dealNextMessage, "Couldn't copy. The link is also in the tab below.");
       }
+      return;
+    }
+    if (action.handled) {
+      markQuestionsHandled(action.handled, dealNextMessage); // app.js
       return;
     }
     if (action.signoff) {

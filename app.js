@@ -34,13 +34,19 @@ const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const authMessageEl = document.getElementById("auth-message");
 
-const homeView = document.getElementById("home-view");
+const homeViews = {  // Today (#), Deals (#deals) and Clients (#clients)
+  today: document.getElementById("today-view"),
+  deals: document.getElementById("deals-view"),
+  clients: document.getElementById("clients-view"),
+};
+const appNav = document.getElementById("app-nav");
+const newDealLink = document.getElementById("nav-new-deal");
+const detailBack = document.getElementById("detail-back");
 const detailView = document.getElementById("detail-view");
 const detailHeading = document.getElementById("detail-heading");
 const detailList = document.getElementById("detail-list");
 const stageBox = document.getElementById("stage-box");
 const proposalSection = document.getElementById("proposal-section");
-const followUpListEl = document.getElementById("follow-up-list");
 const followUpMessageEl = document.getElementById("follow-up-message");
 const followUpForm = document.getElementById("follow-up-form");
 const followUpDateInput = document.getElementById("follow-up-on");
@@ -72,6 +78,7 @@ let scopeBaselines = [];      // each deal's locked scope (see scope.js)
 let revisions = [];           // revision rounds logged on deals (see revisions.js)
 let changeRequests = [];      // change requests on accepted deals (see changes.js)
 let signoffs = [];            // milestone and final sign-offs (see signoffs.js)
+let focusAfterView = null;    // a field to focus once the next view shows
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -110,7 +117,7 @@ function start() {
       }
       // Move keyboard focus to the new screen's heading (not on first load)
       if (wasSignedIn !== null) {
-        const screen = isSignedIn ? homeView : signedOutEl;
+        const screen = isSignedIn ? homeViews.today : signedOutEl;
         screen.querySelector("h1").focus();
       }
     }
@@ -129,8 +136,16 @@ function start() {
   followUpForm.addEventListener("submit", handleSaveFollowUp);
   followUpClearButton.addEventListener("click", handleClearFollowUp);
 
-  // The address after # decides which view shows: home, one deal or one client
+  // The address after # decides which view shows: Today, Deals, Clients, one deal or one client
   window.addEventListener("hashchange", () => showView(true));
+
+  // "+ New deal" goes to Deals and puts the cursor in the form
+  newDealLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    focusAfterView = "deal-client";
+    if (window.location.hash === "#deals") showView(true);
+    else window.location.hash = "#deals";
+  });
 }
 
 // ======================================================
@@ -173,6 +188,8 @@ function showScreen(session) {
   signedOutEl.hidden = Boolean(session);
   signedInEl.hidden = !session;
   userBarEl.hidden = !session;
+  appNav.hidden = !session;
+  newDealLink.hidden = !session;
   userEmailEl.textContent = session ? session.user.email : "";
 }
 
@@ -222,9 +239,9 @@ async function loadData() {
   showView(false);
 }
 
-// Redraw everything on the home screen
+// Redraw everything on the home screens
 function renderAll() {
-  renderFollowUps();
+  renderToday(); // in today.js
   renderClients();
   renderBoard();
 }
@@ -359,8 +376,9 @@ async function handleAddDeal(event) {
 // Follow-up list (home screen)
 // ======================================================
 
-// Everything with a follow-up date of today or earlier, oldest first
-function renderFollowUps() {
+// Everything with a follow-up date of today or earlier, oldest first,
+// as list items for Today's "Your move" (today.js)
+function followUpItems() {
   const today = todayISO();
   const due = [
     ...deals.map((row) => ({ kind: "deal", row })),
@@ -369,20 +387,14 @@ function renderFollowUps() {
     .filter((item) => item.row.follow_up_on && item.row.follow_up_on <= today)
     .sort((a, b) => a.row.follow_up_on.localeCompare(b.row.follow_up_on));
 
-  followUpListEl.replaceChildren();
-  if (due.length === 0) {
-    followUpListEl.append(el("li", { className: "empty", textContent: "Nothing to follow up on today." }));
-    return;
-  }
-
-  for (const { kind, row } of due) {
+  return due.map(({ kind, row }) => {
     const name = kind === "deal" ? row.title : row.name;
-    const item = el("li", { className: "follow-up" });
+    const item = el("li", { className: "follow-up today-item" });
 
     const text = el("div");
     text.append(el("a", { href: `#${kind}/${row.id}`, textContent: name }));
-    text.append(" · " + (kind === "deal" ? "Deal" : "Client"));
-    const when = row.follow_up_on < today ? `Overdue since ${row.follow_up_on}` : "Due today";
+    text.append(" · " + (kind === "deal" ? clientName(row.client_id) : "Client"));
+    const when = row.follow_up_on < today ? `Follow-up overdue since ${row.follow_up_on}` : "Follow-up due today";
     text.append(el("span", { className: "deal-meta", textContent: when }));
     if (row.follow_up_note) {
       text.append(el("span", { className: "deal-meta", textContent: row.follow_up_note }));
@@ -405,8 +417,8 @@ function renderFollowUps() {
     buttons.append(doneButton, pushButton);
 
     item.append(text, buttons);
-    followUpListEl.append(item);
-  }
+    return item;
+  });
 }
 
 // Saves follow-up changes to one deal or client, then redraws the screen
@@ -429,6 +441,22 @@ async function saveFollowUp(kind, id, changes, messageEl, successText) {
   showMessage(messageEl, successText);
 }
 
+// Marks client questions as handled (a database function, so only the
+// handled date can change), then redraws the screen
+async function markQuestionsHandled(ids, messageEl) {
+  for (const id of ids) {
+    const { data, error } = await db.rpc("mark_question_handled", { p_question_id: id });
+    if (error) {
+      showMessage(messageEl, "Couldn't mark it as handled: " + error.message, true);
+      return;
+    }
+    proposalQuestions = proposalQuestions.map((q) => (q.id === id ? { ...q, handled_at: data } : q));
+  }
+  renderAll();
+  showView(false);
+  showMessage(messageEl, ids.length === 1 ? "Marked as handled." : `Marked ${ids.length} questions as handled.`);
+}
+
 // ======================================================
 // Detail page: one deal (#deal/<id>) or one client (#client/<id>)
 // ======================================================
@@ -440,13 +468,26 @@ function showView(moveFocus) {
   const list = kind === "deal" ? deals : clients;
   const row = match ? list.find((item) => item.id === match[2]) : null;
 
-  homeView.hidden = Boolean(row);
+  // Not a deal or client: Today, Deals or Clients
+  const home = window.location.hash === "#deals" ? "deals"
+    : window.location.hash === "#clients" ? "clients" : "today";
+  for (const [name, view] of Object.entries(homeViews)) view.hidden = Boolean(row) || name !== home;
   detailView.hidden = !row;
+
+  // The nav marks where you are (a deal counts as Deals, a client as Clients)
+  const section = row ? (kind === "deal" ? "deals" : "clients") : home;
+  for (const link of appNav.querySelectorAll("a")) {
+    if (link.dataset.view === section) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
 
   if (row) {
     showMessage(stageMessageEl, "");
     showMessage(followUpFormMessageEl, "");
     detailList.replaceChildren();
+
+    detailBack.href = kind === "deal" ? "#deals" : "#clients";
+    detailBack.textContent = kind === "deal" ? "← Deals" : "← Clients";
 
     if (kind === "deal") {
       detailHeading.textContent = row.title;
@@ -482,9 +523,12 @@ function showView(moveFocus) {
     followUpNoteInput.value = row.follow_up_note || "";
   }
 
-  if (moveFocus) {
-    (row ? detailView : homeView).querySelector("h1").focus();
+  if (focusAfterView && !row) {
+    document.getElementById(focusAfterView).focus();
+  } else if (moveFocus) {
+    (row ? detailView : homeViews[home]).querySelector("h1").focus();
   }
+  focusAfterView = null;
 }
 
 function addDetail(label, value) {
