@@ -33,6 +33,9 @@ const shareMessageEl = document.getElementById("share-message");
 const shareAcceptedEl = document.getElementById("share-accepted");
 const questionsBox = document.getElementById("questions-box");
 const questionList = document.getElementById("question-list");
+const acceptedNote = document.getElementById("proposal-accepted-note");
+document.getElementById("proposal-change-request")
+  .addEventListener("click", () => openChangeForm()); // in changes.js
 
 let shownDealId = null;  // the deal whose proposal is on screen
 let rowCount = 0;        // gives every row's inputs a unique id, so labels work
@@ -119,6 +122,7 @@ function renderSharePanel(deal, proposal) {
     : null;
 
   sharePanel.hidden = !latest;
+  acceptedNote.hidden = !(latest && proposalAcceptances.some((a) => a.version_id === latest.id));
   proposalSendButton.hidden = !proposal || proposal.status !== "draft";
   if (!latest) return;
 

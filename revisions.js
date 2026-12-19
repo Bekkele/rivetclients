@@ -3,6 +3,7 @@
 // locked scope. Shown only on deals with an accepted proposal.
 // Uses things from app.js: db, revisions, scopeBaselines, proposalVersions,
 // el, todayISO, setFormBusy, showMessage, friendlyError.
+// And from changes.js: approvedChanges, openChangeForm.
 
 const revisionsSection = document.getElementById("revisions-section");
 const revisionsCountEl = document.getElementById("revisions-count");
@@ -18,15 +19,17 @@ let revisionsDealId = null; // the deal shown in the panel
 
 revisionForm.addEventListener("submit", handleLogRevision);
 document.getElementById("revisions-change-request").addEventListener("click", () => {
-  // Change requests arrive in step 3b
-  showMessage(revisionMessageEl, "Change requests are coming in the next step.");
+  openChangeForm({ description: "One more round of revisions", rounds: 1 }); // in changes.js
 });
 
 // Rounds included in the deal's accepted scope, or null if there's no scope yet
 function includedRounds(dealId) {
   const baseline = scopeBaselines.find((b) => b.deal_id === dealId);
   const version = baseline && proposalVersions.find((v) => v.id === baseline.version_id);
-  return version ? version.content.revision_rounds : null;
+  if (!version) return null;
+  // Approved change requests can add rounds (changes.js)
+  const extra = approvedChanges(dealId).reduce((sum, cr) => sum + cr.extra_revision_rounds, 0);
+  return version.content.revision_rounds + extra;
 }
 
 // deal is null on a client's page

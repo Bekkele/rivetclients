@@ -70,6 +70,7 @@ let proposalAcceptances = []; // who accepted which version, and when
 let proposalQuestions = [];   // questions clients left on a proposal
 let scopeBaselines = [];      // each deal's locked scope (see scope.js)
 let revisions = [];           // revision rounds logged on deals (see revisions.js)
+let changeRequests = [];      // change requests on accepted deals (see changes.js)
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -102,6 +103,7 @@ function start() {
         proposalQuestions = [];
         scopeBaselines = [];
         revisions = [];
+        changeRequests = [];
         history.replaceState(null, "", window.location.pathname);
       }
       // Move keyboard focus to the new screen's heading (not on first load)
@@ -190,9 +192,10 @@ async function loadData() {
     db.from("proposal_questions").select("*").order("asked_at"),
     db.from("scope_baselines").select("*"),
     db.from("revisions").select("*").order("done_on").order("created_at"),
+    db.from("change_requests").select("*").order("created_at"),
   ]);
   const [clientsResult, dealsResult, proposalsResult, versionsResult, opensResult,
-    acceptancesResult, questionsResult, baselinesResult, revisionsResult] = results;
+    acceptancesResult, questionsResult, baselinesResult, revisionsResult, changesResult] = results;
 
   const error = results.map((result) => result.error).find(Boolean);
   if (error) {
@@ -209,6 +212,7 @@ async function loadData() {
   proposalQuestions = questionsResult.data;
   scopeBaselines = baselinesResult.data;
   revisions = revisionsResult.data;
+  changeRequests = changesResult.data;
   showMessage(loadMessageEl, "");
   renderAll();
   showView(false);
@@ -461,6 +465,7 @@ function showView(moveFocus) {
     if (kind === "deal") showProposal(row, moveFocus);
     showScope(kind === "deal" ? row : null); // in scope.js
     showRevisions(kind === "deal" ? row : null); // in revisions.js
+    showChangeRequests(kind === "deal" ? row : null, moveFocus); // in changes.js
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";

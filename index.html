@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -158,6 +158,7 @@
             <h3>What's included</h3>
             <ul id="scope-deliverables" class="plain-list scope-list"></ul>
             <p class="total">Total <strong id="scope-total"></strong> CAD, before tax</p>
+            <p id="scope-current-total" class="scope-summary" hidden></p>
 
             <h3>Revisions</h3>
             <p id="scope-revisions"></p>
@@ -165,6 +166,7 @@
             <div id="scope-timeline-box">
               <h3>Timeline</h3>
               <ul id="scope-milestones" class="plain-list scope-list"></ul>
+              <p id="scope-end-date" class="scope-summary"></p>
             </div>
 
             <div id="scope-exclusions-box">
@@ -176,6 +178,57 @@
               <h3>Payment terms</h3>
               <p id="scope-payment" class="scope-text"></p>
             </div>
+          </div>
+        </section>
+
+        <!-- Deals only: change requests against the locked scope (changes.js) -->
+        <section id="changes-section" class="scope" aria-labelledby="changes-title" hidden>
+          <h2 id="changes-title">Change requests</h2>
+          <div class="card">
+            <p id="changes-empty" class="hint">No change requests yet.</p>
+            <ul id="change-list" class="plain-list change-list"></ul>
+
+            <button id="change-new" type="button" class="secondary">New change request</button>
+
+            <form id="change-form" class="change-form" hidden>
+              <h3 id="change-form-title" tabindex="-1">New change request</h3>
+
+              <label for="change-description">What the client asked for</label>
+              <textarea id="change-description" name="description" rows="3" maxlength="2000" required></textarea>
+
+              <fieldset>
+                <legend>Is it in the agreed scope?</legend>
+                <label class="choice">
+                  <input type="radio" name="in_scope" value="no" checked>
+                  Out of scope: the client approves the extra cost and time
+                </label>
+                <label class="choice">
+                  <input type="radio" name="in_scope" value="yes">
+                  In scope: no extra cost, no approval needed
+                </label>
+              </fieldset>
+
+              <div id="change-extras" class="detail-forms">
+                <div>
+                  <label for="change-cost">Extra cost (CAD)</label>
+                  <input id="change-cost" name="extra_cost_cad" type="number" min="0" max="1000000" step="0.01" value="0" required>
+                </div>
+                <div>
+                  <label for="change-days">Extra days</label>
+                  <input id="change-days" name="extra_days" type="number" min="0" max="365" step="1" value="0" required>
+                </div>
+                <div>
+                  <label for="change-rounds">Extra revision rounds</label>
+                  <input id="change-rounds" name="extra_revision_rounds" type="number" min="0" max="20" step="1" value="0" required>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit">Save change request</button>
+                <button id="change-cancel" type="button" class="secondary">Cancel</button>
+              </div>
+            </form>
+            <p id="change-message" class="message" role="status"></p>
           </div>
         </section>
 
@@ -213,6 +266,12 @@
         <!-- Deals only: the proposal (proposal.js runs this part) -->
         <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
           <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
+
+          <!-- Shown once the proposal is accepted: changes go through change requests -->
+          <div id="proposal-accepted-note" class="card accepted-note" hidden>
+            <p>This proposal was accepted, so it's locked. To change the scope, add a change request.</p>
+            <button id="proposal-change-request" type="button" class="secondary">New change request</button>
+          </div>
 
           <!-- Shown once the proposal has been sent -->
           <div id="share-panel" class="card share-panel" hidden>
@@ -301,9 +360,10 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=9"></script>
-  <script src="proposal.js?v=9"></script>
-  <script src="scope.js?v=9"></script>
-  <script src="revisions.js?v=9"></script>
+  <script src="app.js?v=10"></script>
+  <script src="proposal.js?v=10"></script>
+  <script src="scope.js?v=10"></script>
+  <script src="revisions.js?v=10"></script>
+  <script src="changes.js?v=10"></script>
 </body>
 </html>

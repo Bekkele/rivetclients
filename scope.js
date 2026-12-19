@@ -2,7 +2,7 @@
 // Shows what the client accepted on the deal's page. Read only: the database
 // refuses any edit or delete of a baseline.
 // Uses things from app.js: scopeBaselines, proposalVersions, proposalAcceptances,
-// money, el, toISODateTime.
+// money, el, toISODateTime, addDays; and approvedChanges from changes.js.
 
 const scopeSection = document.getElementById("scope-section");
 
@@ -30,15 +30,42 @@ function showScope(deal) {
   });
   document.getElementById("scope-total").textContent = money.format(version.total_cad);
 
+  // Approved change requests add cost, days and revision rounds (changes.js)
+  const approved = approvedChanges(deal.id);
+  const extraCost = approved.reduce((sum, cr) => sum + Number(cr.extra_cost_cad), 0);
+  const extraDays = approved.reduce((sum, cr) => sum + cr.extra_days, 0);
+  const extraRounds = approved.reduce((sum, cr) => sum + cr.extra_revision_rounds, 0);
+
+  const currentTotalEl = document.getElementById("scope-current-total");
+  currentTotalEl.hidden = approved.length === 0;
+  currentTotalEl.textContent =
+    `With approved changes: ${money.format(Number(version.total_cad) + extraCost)} ` +
+    `(+${money.format(extraCost)})`;
+
   const rounds = c.revision_rounds;
-  document.getElementById("scope-revisions").textContent =
+  let roundsText =
     rounds === 0 ? "No revision rounds" : rounds === 1 ? "1 round of revisions" : `${rounds} rounds of revisions`;
+  if (extraRounds > 0) roundsText += `, plus ${extraRounds} from approved changes`;
+  document.getElementById("scope-revisions").textContent = roundsText;
 
   fillScopeList("scope-milestones", "scope-timeline-box", c.milestones, (item) => {
     const top = el("span", { className: "item-top" });
     top.append(el("span", { textContent: item.name }), el("strong", { textContent: item.date }));
     return [top];
   });
+
+  // End date: the latest milestone, pushed back by approved extra days
+  const endEl = document.getElementById("scope-end-date");
+  const lastDate = c.milestones.map((m) => m.date).sort().pop();
+  if (!lastDate) {
+    endEl.textContent = "";
+  } else if (extraDays === 0) {
+    endEl.textContent = `End date: ${lastDate}`;
+  } else {
+    const newEnd = addDays(lastDate, extraDays);
+    endEl.textContent =
+      `End date: ${newEnd} (was ${lastDate}, +${extraDays} ${extraDays === 1 ? "day" : "days"} from approved changes)`;
+  }
 
   fillScopeList("scope-exclusions", "scope-exclusions-box", c.exclusions, (item) =>
     [el("span", { textContent: item.text })]);

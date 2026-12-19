@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep change request pages out of search engines -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Don't tell other sites which page a visitor came from -->
+  <meta name="referrer" content="no-referrer">
+  <title>Change request</title>
+  <link rel="stylesheet" href="styles.css?v=10">
+</head>
+<body class="client">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" tabindex="-1">
+    <p id="status" role="status">Loading…</p>
+
+    <!-- change.js fills this in once the change request loads -->
+    <article id="change" hidden>
+      <header class="proposal-header">
+        <h1>Change request</h1>
+        <p id="c-meta" class="meta"></p>
+      </header>
+
+      <section aria-labelledby="asked-heading">
+        <h2 id="asked-heading">What's changing</h2>
+        <p id="c-description" class="intro"></p>
+      </section>
+
+      <section aria-labelledby="cost-heading">
+        <h2 id="cost-heading">What it adds</h2>
+        <dl class="details change-details">
+          <dt>Extra cost</dt>
+          <dd><strong id="c-cost"></strong> <span class="meta">CAD, before tax</span></dd>
+          <dt>Extra time</dt>
+          <dd id="c-days"></dd>
+          <dt id="c-rounds-label">Extra revisions</dt>
+          <dd id="c-rounds"></dd>
+          <dt>New project total</dt>
+          <dd id="c-total"></dd>
+        </dl>
+      </section>
+
+      <!-- Shown once it's been answered -->
+      <p id="decided-banner" class="banner" tabindex="-1" hidden></p>
+
+      <form id="decide-form" class="accept-box" novalidate>
+        <label for="decide-name">Your full name</label>
+        <input id="decide-name" name="name" type="text" autocomplete="name" maxlength="200" required>
+
+        <label for="decide-email">Your email</label>
+        <input id="decide-email" name="email" type="email" autocomplete="email" maxlength="320" required>
+
+        <p class="meta">Approving adds the cost and time above to your project. Your answer is recorded and can't be changed.</p>
+        <button type="submit" name="decision" value="approved" class="wide">Approve change</button>
+        <button type="submit" name="decision" value="declined" class="wide secondary">Decline</button>
+        <p id="decide-message" class="message" role="alert"></p>
+      </form>
+    </article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="change.js?v=10"></script>
+</body>
+</html>
