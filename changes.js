@@ -90,48 +90,14 @@ function statusLabel(status) {
 
 // The client link, Copy link and Send via my email, for a pending request
 function changeLinkBox(deal, cr) {
-  const link = new URL("change.html", window.location.href).href + "#" + cr.token;
-  const box = el("div", { className: "change-link" });
-
-  const inputId = "change-link-" + cr.id;
-  const input = el("input", { id: inputId, type: "text", readOnly: true, value: link });
-  const message = el("p", { className: "message", role: "status" });
-
-  const copy = el("button", { type: "button", textContent: "Copy link" });
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      showMessage(message, "Link copied.");
-    } catch {
-      input.select();
-      showMessage(message, "Press Ctrl+C (or Cmd+C) to copy the selected link.");
-    }
+  return clientLinkBox({ // in app.js
+    page: "change.html",
+    token: cr.token,
+    id: "change-link-" + cr.id,
+    deal,
+    subject: `Change request: ${deal.title}`,
+    intro: `Here's the change request for ${deal.title}. You can approve or decline it here:`,
   });
-
-  const client = clients.find((c) => c.id === deal.client_id);
-  const firstName = client ? client.name.split(" ")[0] : "";
-  const body =
-    `Hi ${firstName},\n\n` +
-    `Here's the change request for ${deal.title}. You can approve or decline it here:\n\n` +
-    `${link}\n\nThanks!`;
-  const email = el("a", {
-    className: "button secondary",
-    textContent: "Send via my email",
-    href:
-      "mailto:" + encodeURIComponent(client && client.email ? client.email : "") +
-      "?subject=" + encodeURIComponent(`Change request: ${deal.title}`) +
-      "&body=" + encodeURIComponent(body),
-  });
-
-  const actions = el("div", { className: "actions" });
-  actions.append(copy, email);
-  box.append(
-    el("label", { htmlFor: inputId, textContent: "Client link" }),
-    input,
-    actions,
-    message
-  );
-  return box;
 }
 
 // ======================================================

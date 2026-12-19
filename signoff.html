@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep sign-off pages out of search engines -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Don't tell other sites which page a visitor came from -->
+  <meta name="referrer" content="no-referrer">
+  <title>Sign-off</title>
+  <link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body class="client">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" tabindex="-1">
+    <p id="status" role="status">Loading…</p>
+
+    <!-- signoff.js fills this in once the sign-off loads -->
+    <article id="signoff" hidden>
+      <header class="proposal-header">
+        <h1 id="s-title"></h1>
+        <p id="s-meta" class="meta"></p>
+      </header>
+
+      <section aria-labelledby="work-heading">
+        <h2 id="work-heading">Review the work</h2>
+        <p><a id="s-work" class="button wide" target="_blank" rel="noopener noreferrer">Open the work</a></p>
+        <p id="s-work-url" class="meta work-url"></p>
+        <p id="s-note" class="intro"></p>
+      </section>
+
+      <!-- Shown once it's been answered -->
+      <p id="decided-banner" class="banner" tabindex="-1" hidden></p>
+      <p id="decided-note" class="intro" hidden></p>
+
+      <form id="decide-form" class="accept-box" novalidate>
+        <label for="decide-name">Your full name</label>
+        <input id="decide-name" name="name" type="text" autocomplete="name" maxlength="200" required>
+
+        <label for="decide-email">Your email</label>
+        <input id="decide-email" name="email" type="email" autocomplete="email" maxlength="320" required>
+
+        <label for="decide-message">What you'd like changed <span class="optional">(needed if you ask for changes)</span></label>
+        <textarea id="decide-message" name="message" rows="4" maxlength="2000"></textarea>
+
+        <p class="meta">Your answer is recorded and can't be changed.</p>
+        <button type="submit" value="approved" class="wide">Approve</button>
+        <button type="submit" value="changes_requested" class="wide secondary">Ask for changes</button>
+        <p id="decide-error" class="message" role="alert"></p>
+      </form>
+    </article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="signoff.js?v=11"></script>
+</body>
+</html>

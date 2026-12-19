@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rivet Clients</title>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body class="freelancer">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -263,6 +263,37 @@
           </div>
         </section>
 
+        <!-- Deals only: milestone and final sign-off (signoffs.js) -->
+        <section id="signoffs-section" class="scope" aria-labelledby="signoffs-title" hidden>
+          <h2 id="signoffs-title">Sign-offs</h2>
+          <div class="card">
+            <p id="signoffs-empty" class="hint">No sign-offs requested yet.</p>
+            <ul id="signoff-list" class="plain-list change-list"></ul>
+
+            <button id="signoff-new" type="button" class="secondary">Request sign-off</button>
+
+            <form id="signoff-form" class="change-form" hidden>
+              <h3 id="signoff-form-title" tabindex="-1">Request sign-off</h3>
+
+              <label for="signoff-what">What to sign off</label>
+              <select id="signoff-what" name="what" required></select>
+
+              <label for="signoff-url">Link to the work</label>
+              <input id="signoff-url" name="work_url" type="url" placeholder="https://" maxlength="2000" required>
+              <p class="hint">A staging site, Figma or PDF link. It must start with https:// or http://.</p>
+
+              <label for="signoff-note">Note <span class="optional">(optional)</span></label>
+              <textarea id="signoff-note" name="note" rows="3" maxlength="1000"></textarea>
+
+              <div class="actions">
+                <button type="submit">Save sign-off request</button>
+                <button id="signoff-cancel" type="button" class="secondary">Cancel</button>
+              </div>
+            </form>
+            <p id="signoff-message" class="message" role="status"></p>
+          </div>
+        </section>
+
         <!-- Deals only: the proposal (proposal.js runs this part) -->
         <section id="proposal-section" class="proposal" aria-labelledby="proposal-title">
           <h2 id="proposal-title">Proposal <span id="proposal-status" class="badge"></span></h2>
@@ -360,10 +391,11 @@
 
   <!-- Supabase's JavaScript library, loaded from a CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10"></script>
-  <script src="proposal.js?v=10"></script>
-  <script src="scope.js?v=10"></script>
-  <script src="revisions.js?v=10"></script>
-  <script src="changes.js?v=10"></script>
+  <script src="app.js?v=11"></script>
+  <script src="proposal.js?v=11"></script>
+  <script src="scope.js?v=11"></script>
+  <script src="revisions.js?v=11"></script>
+  <script src="changes.js?v=11"></script>
+  <script src="signoffs.js?v=11"></script>
 </body>
 </html>

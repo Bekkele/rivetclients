@@ -357,6 +357,9 @@ h2 {
 .change-text {
   white-space: pre-line;
 }
+.change-list a {
+  overflow-wrap: anywhere;
+}
 .change-link {
   margin-top: 0.75rem;
 }
@@ -720,6 +723,16 @@ button.wide {
 }
 .client .accept-box button.secondary {
   margin-top: 0.75rem;
+}
+
+/* Client sign-off page */
+.work-url {
+  overflow-wrap: anywhere;          /* long links wrap instead of overflowing */
+}
+.client a.button.wide {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 /* Bigger screens: more breathing room */

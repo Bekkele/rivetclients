@@ -71,6 +71,7 @@ let proposalQuestions = [];   // questions clients left on a proposal
 let scopeBaselines = [];      // each deal's locked scope (see scope.js)
 let revisions = [];           // revision rounds logged on deals (see revisions.js)
 let changeRequests = [];      // change requests on accepted deals (see changes.js)
+let signoffs = [];            // milestone and final sign-offs (see signoffs.js)
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   statusEl.textContent = "Supabase isn't set up yet. Add the project URL and publishable key to app.js.";
@@ -104,6 +105,7 @@ function start() {
         scopeBaselines = [];
         revisions = [];
         changeRequests = [];
+        signoffs = [];
         history.replaceState(null, "", window.location.pathname);
       }
       // Move keyboard focus to the new screen's heading (not on first load)
@@ -193,9 +195,10 @@ async function loadData() {
     db.from("scope_baselines").select("*"),
     db.from("revisions").select("*").order("done_on").order("created_at"),
     db.from("change_requests").select("*").order("created_at"),
+    db.from("signoffs").select("*").order("created_at"),
   ]);
   const [clientsResult, dealsResult, proposalsResult, versionsResult, opensResult,
-    acceptancesResult, questionsResult, baselinesResult, revisionsResult, changesResult] = results;
+    acceptancesResult, questionsResult, baselinesResult, revisionsResult, changesResult, signoffsResult] = results;
 
   const error = results.map((result) => result.error).find(Boolean);
   if (error) {
@@ -213,6 +216,7 @@ async function loadData() {
   scopeBaselines = baselinesResult.data;
   revisions = revisionsResult.data;
   changeRequests = changesResult.data;
+  signoffs = signoffsResult.data;
   showMessage(loadMessageEl, "");
   renderAll();
   showView(false);
@@ -466,6 +470,7 @@ function showView(moveFocus) {
     showScope(kind === "deal" ? row : null); // in scope.js
     showRevisions(kind === "deal" ? row : null); // in revisions.js
     showChangeRequests(kind === "deal" ? row : null, moveFocus); // in changes.js
+    showSignoffs(kind === "deal" ? row : null); // in signoffs.js
     followUpForm.dataset.kind = kind;
     followUpForm.dataset.id = row.id;
     followUpDateInput.value = row.follow_up_on || "";
@@ -556,6 +561,48 @@ function todayISO() {
 function addDays(isoDate, days) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return toISODate(new Date(year, month - 1, day + days));
+}
+
+// ======================================================
+// Client links (change requests and sign-offs)
+// ======================================================
+
+// The client link box: a read-only link, Copy link, and Send via my email.
+// page: "change.html" or "signoff.html". The token goes after #.
+function clientLinkBox({ page, token, id, deal, subject, intro }) {
+  const link = new URL(page, window.location.href).href + "#" + token;
+  const box = el("div", { className: "change-link" });
+  const input = el("input", { id, type: "text", readOnly: true, value: link });
+  const message = el("p", { className: "message", role: "status" });
+
+  const copy = el("button", { type: "button", textContent: "Copy link" });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      showMessage(message, "Link copied.");
+    } catch {
+      input.select();
+      showMessage(message, "Press Ctrl+C (or Cmd+C) to copy the selected link.");
+    }
+  });
+
+  // "Send via my email" opens your own email app with everything filled in
+  const client = clients.find((c) => c.id === deal.client_id);
+  const firstName = client ? client.name.split(" ")[0] : "";
+  const body = `Hi ${firstName},\n\n${intro}\n\n${link}\n\nThanks!`;
+  const email = el("a", {
+    className: "button secondary",
+    textContent: "Send via my email",
+    href:
+      "mailto:" + encodeURIComponent(client && client.email ? client.email : "") +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body),
+  });
+
+  const actions = el("div", { className: "actions" });
+  actions.append(copy, email);
+  box.append(el("label", { htmlFor: id, textContent: "Client link" }), input, actions, message);
+  return box;
 }
 
 // A timestamp as "YYYY-MM-DD at HH:MM", in the computer's own time zone
